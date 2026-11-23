@@ -39,4 +39,4 @@ textarea.input { resize: vertical; min-height: 64px; max-height: 220px; }
 .note { border-radius: 12px; padding: 10px 12px; border: 1px solid var(--ln2); background: var(--s2); }
 .note.bad { border-color: color-mix(in srgb, var(--bad), transparent 55%); color: var(--bad); background: color-mix(in srgb, var(--bad), transparent 91%); }
 .note.ok { border-color: color-mix(in srgb, var(--ok), transparent 55%); color: var(--ok); background: color-mix(in srgb, var(--ok), transparent 91%); }
-.logo { width: 28px; height: 28px; border-radius: 8px; flex: none; }
+.logo { width: 32px; height: 32px; border-radius: 8px; flex: none; image-rendering: pixelated; }

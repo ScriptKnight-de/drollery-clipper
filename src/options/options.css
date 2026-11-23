@@ -4,7 +4,7 @@ body { min-height: 100vh; background:
 .hero { display: flex; gap: 16px; align-items: center; margin-bottom: 6px; }
 .hero h1 { margin: 0; font-size: 26px; line-height: 32px; letter-spacing: -.01em; }
 .hero p { margin: 2px 0 0; font-size: 14px; }
-.logo.big { width: 64px; height: 64px; border-radius: 16px; box-shadow: 0 6px 18px rgb(0 0 0 / .2); }
+.logo.big { width: 64px; height: 64px; border-radius: 14px; box-shadow: 0 6px 18px rgb(0 0 0 / .2); }
 .card { display: grid; gap: 14px; padding: 20px; border-radius: 18px; background: var(--s1); border: 1px solid var(--ln); box-shadow: 0 1px 0 var(--ln), 0 8px 24px rgb(0 0 0 / .05); }
 .card h2 { margin: 0; font-size: 15px; line-height: 20px; }
 .row { display: flex; gap: 8px; align-items: center; }
