@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Drollery Clipper</title>
+  <link rel="stylesheet" href="../ui.css">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+<div class="app" id="app">
+  <header class="top">
+    <img class="logo" src="../icons/icon-48.png" alt="">
+    <div class="brand"><b>Drollery</b><span id="who" class="hint">Clipper</span></div>
+    <button class="icon-btn" id="open-options" title="Options" aria-label="Options">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+    </button>
+  </header>
+
+  <section id="setup" class="setup" hidden>
+    <div class="empty-art" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 20V9m14 11V9M5 9V4h3v2h2V4h4v2h2V4h3v5M5 9h14M10 20v-4a2 2 0 0 1 4 0v4"/></svg></div>
+    <h1>Connect your Drollery</h1>
+    <p class="hint">Enter the address of your server and an API key once. You find keys in Drollery under Settings › API keys.</p>
+    <button class="btn primary block" id="setup-go">Open options</button>
+  </section>
+
+  <main id="main" hidden>
+    <nav class="tabs" id="tabs" role="tablist" aria-label="What to clip">
+      <button class="tab" role="tab" data-mode="media"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>Media<i id="media-count"></i></button>
+      <button class="tab" role="tab" data-mode="link"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Link</button>
+      <button class="tab" role="tab" data-mode="shot"><svg viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2m8 0h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/></svg>Screenshot</button>
+      <button class="tab" role="tab" data-mode="text"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Text</button>
+    </nav>
+
+    <div class="scroll">
+      <section class="panel" id="panel-media" role="tabpanel" hidden>
+        <div class="grid" id="media-grid"></div>
+        <p class="hint" id="media-empty" hidden>No images, videos or sounds were found on this page. Try the Link tab, or right-click the thing you want.</p>
+      </section>
+
+      <section class="panel" id="panel-link" role="tabpanel" hidden>
+        <div class="linkcard">
+          <b id="link-title"></b>
+          <span class="hint" id="link-url"></span>
+        </div>
+        <p class="hint">Drollery downloads the video, image or gallery on this page itself. That works for most video and image sites.</p>
+      </section>
+
+      <section class="panel" id="panel-shot" role="tabpanel" hidden>
+        <div class="shots">
+          <button class="shot" id="shot-visible"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8"/></svg><b>Visible part</b><span class="hint">What you see now</span></button>
+          <button class="shot" id="shot-region"><svg viewBox="0 0 24 24"><path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4"/></svg><b>Select an area</b><span class="hint">Drag over it on the page</span></button>
+        </div>
+        <p class="note bad" id="shot-error" role="alert" hidden></p>
+        <p class="hint">The picture opens in a window of its own, where you can add title and tags before saving.</p>
+      </section>
+
+      <section class="panel" id="panel-text" role="tabpanel" hidden>
+        <div class="field">
+          <label for="text-body">Text</label>
+          <textarea class="input" id="text-body" rows="5" placeholder="Select text on the page first, or type here"></textarea>
+          <span class="hint">It is saved as a card picture. The full text goes into the description.</span>
+        </div>
+      </section>
+
+      <section class="preview" id="preview" hidden>
+        <img id="preview-img" alt="">
+      </section>
+
+      <form id="form" class="form" autocomplete="off" hidden>
+        <div class="field"><label for="title">Title</label><input class="input" id="title" maxlength="120" placeholder="Leave empty to let Drollery choose"></div>
+        <div class="field"><label for="desc">Description</label><textarea class="input" id="desc" rows="2" maxlength="2000" placeholder="Optional"></textarea></div>
+        <div class="field">
+          <label for="tag-input">Tags</label>
+          <div class="chips" id="tag-chips"><input id="tag-input" class="bare" placeholder="Add a tag" enterkeyhint="done"></div>
+          <div class="suggest" id="tag-suggest" role="listbox" aria-label="Tag suggestions"></div>
+        </div>
+        <div class="field">
+          <label for="person-input">People</label>
+          <div class="chips" id="person-chips"><input id="person-input" class="bare" placeholder="Search people" enterkeyhint="search"></div>
+          <div class="suggest people" id="person-suggest" role="listbox" aria-label="People suggestions"></div>
+        </div>
+      </form>
+    </div>
+
+    <footer class="foot" id="foot" hidden>
+      <div class="note bad" id="error" role="alert" hidden></div>
+      <button class="btn primary block" id="save" type="button"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14"/></svg><span id="save-text">Save to Drollery</span></button>
+    </footer>
+  </main>
+
+  <section id="done" class="done" hidden>
+    <div class="check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></div>
+    <h1 id="done-title">Saved</h1>
+    <p class="hint" id="done-text"></p>
+    <div class="done-actions">
+      <button class="btn primary" id="done-open">Open in Drollery</button>
+      <button class="btn" id="done-again">Clip something else</button>
+    </div>
+  </section>
+</div>
+<script type="module" src="popup.js"></script>
+</body>
+</html>
