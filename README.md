@@ -58,6 +58,6 @@ src/lib/               api (Drollery's HTTP API), send (one clip), clip (pure he
 ```
 
 `tests/` holds the unit tests (`node --test`): the helpers, how a clip is sent (with a fake Drollery), and that both builds are
-complete and need nothing from outside. The icon is made from `src/icons/icon.svg` with `scripts/icons.sh`.
+complete and need nothing from outside. The icon is the same fixed one as Drollery's favicon (a gold tile with a dark castle; it does not follow the highlight colour). The PNGs are made from `src/icons/icon.svg` with `scripts/icons.sh`.
 
 MIT licensed, see [LICENSE](LICENSE).
