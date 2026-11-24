@@ -3,6 +3,7 @@ import * as settings from "../lib/settings.js";
 import { Drollery } from "../lib/api.js";
 import { sendClip } from "../lib/send.js";
 import { addTag, hostOf } from "../lib/clip.js";
+import { t, translatePage } from "../lib/i18n.js";
 
 const $ = (id) => document.getElementById(id);
 const ICONS = {
@@ -20,6 +21,7 @@ const picture = new Map();                                              // perso
 init().catch((e) => fail(e));
 
 async function init() {
+  translatePage();
   state.s = await settings.load();
   $("open-options").addEventListener("click", () => { ext.runtime.openOptionsPage(); });
   $("setup-go").addEventListener("click", () => { ext.runtime.openOptionsPage(); window.close(); });
@@ -27,7 +29,7 @@ async function init() {
   state.api = new Drollery(state.s.server, state.s.key);
   $("main").hidden = false;
   state.tags = settings.defaultTagList(state.s);
-  state.api.me().then((me) => { $("who").textContent = me.username ? `Signed in as ${me.username}` : "Connected"; }, (e) => { $("who").textContent = e.message; $("who").style.color = "var(--bad)"; });
+  state.api.me().then((me) => { $("who").textContent = me.username ? t("signedInAs", me.username) : t("connected"); }, (e) => { $("who").textContent = e.message; $("who").style.color = "var(--bad)"; });
 
   const draftId = new URLSearchParams(location.search).get("draft");
   if (draftId) await openDraft(draftId); else await openPage();
@@ -52,7 +54,7 @@ async function openPage() {
   $("media-count").textContent = state.media.length ? String(state.media.length) : "";
   $("text-body").value = state.page.selection;
   const web = /^https?:/i.test(state.page.url);
-  $("link-title").textContent = state.page.title || hostOf(state.page.url) || "This page";
+  $("link-title").textContent = state.page.title || hostOf(state.page.url) || t("thisPage");
   $("link-url").textContent = state.page.url;
   state.mode = state.page.selection ? "text" : state.media.length ? "media" : web ? "link" : "text";
   if (!web) { for (const m of ["media", "link", "shot"]) document.querySelector(`.tab[data-mode=${m}]`).disabled = true; }
@@ -63,7 +65,7 @@ async function openDraft(id) {
   document.body.classList.add("window");
   const key = `draft:${id}`;
   state.draft = (await ext.storage.local.get(key))[key];
-  if (!state.draft) { $("main").hidden = true; return fail(new Error("This clip is not available any more. Close this window and try again")); }
+  if (!state.draft) { $("main").hidden = true; return fail(new Error(t("clipGone"))); }
   ext.storage.local.remove(key);
   const d = state.draft;
   state.page = { url: d.pageUrl ?? d.url ?? "", title: d.pageTitle ?? "" };
@@ -84,7 +86,7 @@ function buildGrid() {
     b.className = "tile"; b.type = "button"; b.setAttribute("aria-pressed", "false"); b.title = m.alt || m.url;
     if (m.kind === "image" || m.poster) { const img = document.createElement("img"); img.src = m.kind === "image" ? m.url : m.poster; img.alt = ""; img.loading = "lazy"; img.referrerPolicy = "no-referrer"; b.append(img); }
     else { const big = document.createElement("span"); big.className = "bigicon"; big.append(icon(m.kind)); b.append(big); }
-    const kind = document.createElement("span"); kind.className = "kind"; kind.append(icon(m.kind), m.w && m.h ? `${m.w}×${m.h}` : m.kind[0].toUpperCase() + m.kind.slice(1));
+    const kind = document.createElement("span"); kind.className = "kind"; kind.append(icon(m.kind), m.w && m.h ? `${m.w}×${m.h}` : t("kind" + m.kind[0].toUpperCase() + m.kind.slice(1)));
     const tick = document.createElement("span"); tick.className = "tick"; tick.append(icon("tick"));
     b.append(kind, tick);
     b.addEventListener("click", () => { state.picked = state.picked === i ? -1 : i; render(); });
@@ -102,7 +104,7 @@ function wireTabs() {
 async function shot(type) {
   $("shot-error").hidden = true;
   const res = await ext.runtime.sendMessage({ type, tabId: state.tab.id }).catch((e) => ({ ok: false, error: e.message }));
-  if (res?.ok === false) { $("shot-error").textContent = res.error || "The picture could not be taken"; $("shot-error").hidden = false; return; }
+  if (res?.ok === false) { $("shot-error").textContent = res.error || t("shotFailed"); $("shot-error").hidden = false; return; }
   window.close();
 }
 
@@ -114,7 +116,7 @@ function render() {
   const ready = mode === "shot" ? Boolean(draft) : mode === "media" ? state.picked >= 0 : mode === "text" ? Boolean($("text-body").value.trim()) : true;
   $("form").hidden = $("foot").hidden = !(mode !== "shot" || draft);
   $("save").disabled = !ready;
-  $("save-text").textContent = ({ link: "Send link to Drollery", media: "Save to Drollery", text: "Save text to Drollery", shot: "Save to Drollery" })[mode] ?? "Save to Drollery";
+  $("save-text").textContent = t(({ link: "saveLink", media: "saveToDrollery", text: "saveText", shot: "saveToDrollery" })[mode] ?? "saveToDrollery");
   document.querySelectorAll(".tile").forEach((t, i) => t.setAttribute("aria-pressed", String(i === state.picked)));
   $("media-empty").hidden = state.media.length > 0 || !!draft;
   $("media-grid").hidden = state.media.length === 0;
@@ -126,7 +128,7 @@ function chip(label, cls, onRemove, lead) {
   const c = document.createElement("span"); c.className = `chip ${cls}`;
   if (lead) c.append(lead);
   c.append(label);
-  const x = document.createElement("button"); x.type = "button"; x.setAttribute("aria-label", `Remove ${label}`); x.append(icon("cross")); x.addEventListener("click", (e) => { e.stopPropagation(); onRemove(); });
+  const x = document.createElement("button"); x.type = "button"; x.setAttribute("aria-label", t("remove", label)); x.append(icon("cross")); x.addEventListener("click", (e) => { e.stopPropagation(); onRemove(); });
   c.append(x);
   return c;
 }
@@ -237,14 +239,14 @@ async function save() {
   $("error").hidden = true;
   btn.disabled = true;
   const label = $("save-text").textContent;
-  $("save-text").textContent = "Saving…";
+  $("save-text").textContent = t("saving");
   btn.querySelector("svg").classList.add("spin");
   try {
     const fields = { title: $("title").value, description: $("desc").value, tags: state.tags, people: state.people.map((p) => p.id) };
     state.saved = await sendClip(state.api, currentDraft(), fields, { includeSource: state.s.includeSource });
     finish(state.saved);
   } catch (e) {
-    $("error").textContent = e.message || "Something went wrong"; $("error").hidden = false;
+    $("error").textContent = e.message || t("somethingWrong"); $("error").hidden = false;
     btn.disabled = false; $("save-text").textContent = label; btn.querySelector("svg").classList.remove("spin");
   }
 }
@@ -253,16 +255,15 @@ function finish(r) {
   $("main").hidden = true; $("done").hidden = false;
   const dup = r.status === "duplicate";
   document.querySelector(".check").classList.toggle("dup", dup);
-  $("done-title").textContent = dup ? "Already in your library" : r.status === "queued" ? "On its way" : "Saved";
-  $("done-text").textContent = dup ? "Drollery has this exact file already. Tags you added were kept."
-    : r.status === "queued" ? "Drollery is downloading it. It shows up in the library in a moment." : "It is in your library now.";
-  $("done-open").textContent = r.id ? "Open in Drollery" : "Open the library";
-  $("done-again").textContent = state.draft ? "Close" : "Clip something else";
+  $("done-title").textContent = dup ? t("doneDuplicate") : r.status === "queued" ? t("doneQueued") : t("doneSaved");
+  $("done-text").textContent = dup ? t("doneDuplicateText") : r.status === "queued" ? t("doneQueuedText") : t("doneSavedText");
+  $("done-open").textContent = r.id ? t("openInDrollery") : t("openLibrary");
+  $("done-again").textContent = state.draft ? t("close") : t("clipAnother");
 }
 
 function fail(e) {
   $("main").hidden = true; $("done").hidden = false;
   document.querySelector(".check").hidden = true;
-  $("done-title").textContent = "Something went wrong"; $("done-text").textContent = e.message || String(e);
+  $("done-title").textContent = t("somethingWrong"); $("done-text").textContent = e.message || String(e);
   $("done-open").hidden = true; $("done-again").hidden = true;
 }

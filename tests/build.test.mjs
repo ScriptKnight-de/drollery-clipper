@@ -4,6 +4,8 @@ import { readFileSync, existsSync, readdirSync, statSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
+import { tmpdir } from "node:os";
+process.env.CLIPPER_CRX_KEY = join(tmpdir(), `drollery-clipper-test-key-${process.pid}.pem`);          // never the real signing key
 import { build, manifestFor } from "../scripts/build.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -28,9 +30,12 @@ test("permissions stay small: no access to all sites unless the person grants it
   assert.ok(!base.content_scripts);                                                    // nothing runs on a page until the person clicks
 });
 
-test("a build has every file the manifest names, and zips for both browsers", () => {
+test("a build has every file the manifest names, and a package in each browser's own format", () => {
   const out = build();
   assert.equal(out.length, 2);
+  const names = out.flatMap((r) => r.files.map((f) => f.split("/").pop())).sort();
+  assert.deepEqual(names, [`drollery-clipper-chrome-${base.version}.crx`, `drollery-clipper-chrome-${base.version}.zip`, `drollery-clipper-firefox-${base.version}.xpi`]);
+  for (const r of out) for (const f of r.files) assert.ok(existsSync(f), f);
   for (const { dir, zip, browser } of out) {
     const m = JSON.parse(readFileSync(join(dir, "manifest.json"), "utf8"));
     const named = [...Object.values(m.icons), ...Object.values(m.action.default_icon), m.action.default_popup, m.options_ui.page, "background.js"];
@@ -69,4 +74,18 @@ test("every import resolves to a file", () => {
 
 test("version numbers agree", () => {
   assert.equal(JSON.parse(readFileSync(join(root, "package.json"), "utf8")).version, base.version);
+});
+
+test("the .crx wraps exactly the Chrome zip, and the .xpi is the Firefox files in a zip with the manifest at its root", () => {
+  const out = build();
+  const chrome = out.find((r) => r.browser === "chrome"), firefox = out.find((r) => r.browser === "firefox");
+  const crx = readFileSync(chrome.crx);
+  assert.equal(crx.subarray(0, 4).toString(), "Cr24");
+  assert.deepEqual(crx.subarray(12 + crx.readUInt32LE(8)), readFileSync(chrome.zip));
+  assert.match(chrome.id, /^[a-p]{32}$/);
+  for (const r of [chrome, firefox]) assert.ok(execFileSync("unzip", ["-Z1", r.zip], { encoding: "utf8" }).split("\n").includes("manifest.json"));
+  assert.ok(firefox.zip.endsWith(".xpi"));
+  const inFirefox = JSON.parse(execFileSync("unzip", ["-p", firefox.zip, "manifest.json"], { encoding: "utf8" }));
+  assert.ok(inFirefox.browser_specific_settings.gecko.id);
+  assert.ok(execFileSync("unzip", ["-Z1", firefox.zip], { encoding: "utf8" }).includes("_locales/de/messages.json"));          // both languages in the one package
 });

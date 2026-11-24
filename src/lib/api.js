@@ -1,5 +1,6 @@
 // The part of Drollery's HTTP API the clipper uses. Docs: docs/api.md in the Drollery project.
 import { explainError } from "./clip.js";
+import { t } from "./i18n.js";
 
 export class ApiError extends Error {
   constructor(message, status = 0) { super(message); this.status = status; }
@@ -17,7 +18,7 @@ export class Drollery {
     try {
       res = await fetch(this.base + path, { method, headers, body, signal: ctl.signal, credentials: "omit", cache: "no-store" });
     } catch (e) {
-      throw new ApiError(e?.name === "AbortError" ? "Drollery took too long to answer" : "Cannot reach Drollery. Check the address and your connection");
+      throw new ApiError(e?.name === "AbortError" ? t("errTimeout") : t("errUnreachable"));
     } finally { clearTimeout(timer); }
     if (!res.ok) {
       let detail = "";

@@ -1,7 +1,12 @@
-// Builds one folder and one zip per browser from src/: dist/chrome, dist/firefox, dist/drollery-clipper-<browser>-<version>.zip.
-// The two differ only in the manifest (how the background script is declared, and Firefox's extension id).
+// Builds the extension for both browsers from src/:
+//   dist/chrome, dist/firefox                        the folders (for "Load unpacked" and "Load Temporary Add-on")
+//   dist/drollery-clipper-chrome-<version>.crx       Chrome's own format, signed with your key (see crx.mjs)
+//   dist/drollery-clipper-chrome-<version>.zip       the same files as a zip, which is what the Chrome Web Store takes
+//   dist/drollery-clipper-firefox-<version>.xpi      Firefox's own format (a zip with this ending); Mozilla signs it for a permanent install
+// The two browsers differ only in the manifest (how the background script is declared, and Firefox's extension id).
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync, existsSync, readdirSync, statSync } from "node:fs";
 import { execFileSync } from "node:child_process";
+import { packCrx, loadOrMakeKey } from "./crx.mjs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -12,7 +17,7 @@ export function manifestFor(browser, base) {
   const m = structuredClone(base);
   if (browser === "chrome") {
     m.background = { service_worker: "background.js", type: "module" };
-    m.minimum_chrome_version = "120";
+    m.minimum_chrome_version = "123";                     // light-dark() in the stylesheets
   } else {
     m.background = { scripts: ["background.js"], type: "module" };
     m.browser_specific_settings = { gecko: { id: "clipper@drollery.example", strict_min_version: "128.0", data_collection_permissions: { required: ["none"] } } };
@@ -29,19 +34,35 @@ export function build() {
     mkdirSync(dir, { recursive: true });
     cpSync(src, dir, { recursive: true, filter: (p) => !p.endsWith("manifest.json") && !p.endsWith("icon.svg") });
     writeFileSync(join(dir, "manifest.json"), JSON.stringify(manifestFor(browser, base), null, 2) + "\n");
-    const zip = join(dist, `drollery-clipper-${browser}-${base.version}.zip`);
+    const zip = join(dist, `drollery-clipper-${browser}-${base.version}.${browser === "firefox" ? "xpi" : "zip"}`);
     if (existsSync(zip)) rmSync(zip);
     zipFolder(dir, zip);
-    out.push({ browser, dir, zip });
+    const files = [zip];
+    if (browser === "chrome") {
+      const crx = join(dist, `drollery-clipper-chrome-${base.version}.crx`);
+      const packed = packCrx(readFileSync(zip), loadOrMakeKey());
+      writeFileSync(crx, packed.crx);
+      files.unshift(crx);
+      out.push({ browser, dir, zip, crx, id: packed.id, files });
+    } else out.push({ browser, dir, zip, files });
   }
   return out;
 }
 
 function zipFolder(dir, zip) {
   try { execFileSync("zip", ["-q", "-r", "-X", zip, "."], { cwd: dir }); }
-  catch { execFileSync("python3", ["-c", "import shutil,sys; shutil.make_archive(sys.argv[1][:-4], 'zip', sys.argv[2])", zip, dir]); }
+  catch {                                   // no zip program: Python writes the same archive, under exactly this name (.xpi too)
+    execFileSync("python3", ["-c", [
+      "import os, sys, zipfile",
+      "out, src = sys.argv[1], sys.argv[2]",
+      "with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:",
+      "    for base, _, names in sorted(os.walk(src)):",
+      "        for n in sorted(names):",
+      "            p = os.path.join(base, n); z.write(p, os.path.relpath(p, src).replace(os.sep, '/'))",
+    ].join("\n"), zip, dir]);
+  }
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  for (const r of build()) console.log(`${r.browser}: ${r.dir}  ->  ${r.zip}`);
+  for (const r of build()) console.log(`${r.browser}: ${r.dir}\n${r.files.map((f) => "    " + f).join("\n")}${r.id ? "\n    extension id " + r.id : ""}`);
 }

@@ -1,14 +1,15 @@
 // Small pure helpers, shared by the popup, the background script and the tests. Nothing in here touches the browser.
+import { t } from "./i18n.js";
 
 /** The address of the Drollery server as the user typed it, made tidy. Returns { ok, url, origin } or { ok: false, error }. */
 export function normalizeServer(input) {
   let text = String(input ?? "").trim();
-  if (!text) return { ok: false, error: "Enter the address of your Drollery" };
+  if (!text) return { ok: false, error: t("errNoServer") };
   if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(text)) text = "http://" + text;
   let u;
-  try { u = new URL(text); } catch { return { ok: false, error: "That is not a web address" }; }
-  if (u.protocol !== "http:" && u.protocol !== "https:") return { ok: false, error: "The address must start with http:// or https://" };
-  if (u.username || u.password) return { ok: false, error: "Leave the user name and password out of the address" };
+  try { u = new URL(text); } catch { return { ok: false, error: t("errNotAddress") }; }
+  if (u.protocol !== "http:" && u.protocol !== "https:") return { ok: false, error: t("errScheme") };
+  if (u.username || u.password) return { ok: false, error: t("errCreds") };
   const path = u.pathname.replace(/\/+$/, "");
   return { ok: true, url: u.origin + path, origin: u.origin };
 }
@@ -70,7 +71,7 @@ export function hostOf(url) {
 export function describe({ text = "", pageUrl = "", pageTitle = "", includeSource = true }) {
   const parts = [];
   if (text.trim()) parts.push(text.trim());
-  if (includeSource && /^https?:\/\//i.test(pageUrl)) parts.push(`Source: ${pageTitle ? pageTitle + " – " : ""}${pageUrl}`);
+  if (includeSource && /^https?:\/\//i.test(pageUrl)) parts.push(`${t("sourceLabel")}: ${pageTitle ? pageTitle + " – " : ""}${pageUrl}`);
   return truncate(parts.join("\n\n"), 2000);
 }
 
@@ -108,13 +109,13 @@ export function wrapLines(measure, text, maxWidth) {
 
 /** Turn what Drollery answered into words for people. */
 export function explainError(status, serverText = "") {
-  if (status === 401) return "Drollery did not accept the key. Check it in the options";
-  if (status === 413) return "The file is too big for this Drollery";
-  if (status === 415) return "Drollery cannot use this kind of file";
-  if (status === 422) return serverText && serverText.length < 160 ? serverText : "Drollery refused this address";
-  if (status === 503) return "This Drollery has not been set up yet";
-  if (status >= 500) return "Drollery had a problem. Try again in a moment";
-  return `Drollery answered with an error (${status})`;
+  if (status === 401) return t("err401");
+  if (status === 413) return t("err413");
+  if (status === 415) return t("err415");
+  if (status === 422) return serverText && serverText.length < 160 ? serverText : t("err422");
+  if (status === 503) return t("err503");
+  if (status >= 500) return t("err500");
+  return t("errOther", status);
 }
 
 /** What a right-click was on: media beats a link, a link beats a selection, a selection beats the page. */

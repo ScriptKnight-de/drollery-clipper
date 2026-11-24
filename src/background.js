@@ -4,6 +4,7 @@ import * as settings from "./lib/settings.js";
 import { Drollery } from "./lib/api.js";
 import { sendClip } from "./lib/send.js";
 import { draftFromMenu } from "./lib/clip.js";
+import { t } from "./lib/i18n.js";
 
 const MENU_NOW = "drollery-now", MENU_MORE = "drollery-more", MENU_ROOT = "drollery";
 const ALL = ["page", "image", "video", "audio", "link", "selection"];
@@ -11,8 +12,8 @@ const ALL = ["page", "image", "video", "audio", "link", "selection"];
 async function buildMenus() {
   await ext.contextMenus.removeAll();
   ext.contextMenus.create({ id: MENU_ROOT, title: "Drollery", contexts: ALL });
-  ext.contextMenus.create({ id: MENU_NOW, parentId: MENU_ROOT, title: "Save to Drollery", contexts: ALL });
-  ext.contextMenus.create({ id: MENU_MORE, parentId: MENU_ROOT, title: "Clip with details…", contexts: ALL });
+  ext.contextMenus.create({ id: MENU_NOW, parentId: MENU_ROOT, title: t("saveToDrollery"), contexts: ALL });
+  ext.contextMenus.create({ id: MENU_MORE, parentId: MENU_ROOT, title: t("menuDetails"), contexts: ALL });
 }
 ext.runtime.onInstalled.addListener(buildMenus);
 ext.runtime.onStartup?.addListener(buildMenus);
@@ -29,9 +30,9 @@ async function quickSave(s, draft, tabId) {
   const api = new Drollery(s.server, s.key);
   try {
     const r = await sendClip(api, draft, { tags: settings.defaultTagList(s) }, { includeSource: s.includeSource });
-    badge(tabId, "✓", "#1fa463", r.status === "duplicate" ? "Already in your Drollery" : r.status === "queued" ? "Sent. Drollery is downloading it" : "Saved to Drollery");
+    badge(tabId, "✓", "#1fa463", r.status === "duplicate" ? t("badgeDuplicate") : r.status === "queued" ? t("badgeQueued") : t("badgeSaved"));
   } catch (e) {
-    badge(tabId, "!", "#c43d33", e.message || "Could not save");
+    badge(tabId, "!", "#c43d33", e.message || t("badgeFailed"));
   }
 }
 
@@ -41,7 +42,7 @@ function badge(tabId, text, color, title) {
   area.setBadgeBackgroundColor({ color, ...target });
   area.setBadgeText({ text, ...target });
   area.setTitle({ title: `Drollery: ${title}`, ...target });
-  setTimeout(() => { area.setBadgeText({ text: "", ...target }); area.setTitle({ title: "Clip to Drollery", ...target }); }, 5000);
+  setTimeout(() => { area.setBadgeText({ text: "", ...target }); area.setTitle({ title: t("actionTitle"), ...target }); }, 5000);
 }
 
 // ---- drafts: a clip that is being prepared in a window of its own (the toolbar popup closes whenever the page is clicked) ----

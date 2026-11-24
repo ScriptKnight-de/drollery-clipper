@@ -1,5 +1,4 @@
-body { min-height: 100vh; background:
-  radial-gradient(ellipse 80% 60% at 50% -10%, color-mix(in srgb, var(--ac), transparent 86%), transparent), var(--bg); }
+body { min-height: 100vh; }
 .page { max-width: 640px; margin: 0 auto; padding: 36px 20px 60px; display: grid; gap: 18px; }
 .hero { display: flex; gap: 16px; align-items: center; margin-bottom: 6px; }
 .hero h1 { margin: 0; font-size: 26px; line-height: 32px; letter-spacing: -.01em; }

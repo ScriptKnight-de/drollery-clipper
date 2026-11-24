@@ -1,3 +1,4 @@
+import "./english.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { normalizeServer, parseTags, addTag, truncate, filenameFor, kindOfMime, hostOf, describe, guessTitle, wrapLines, explainError, draftFromMenu } from "../src/lib/clip.js";

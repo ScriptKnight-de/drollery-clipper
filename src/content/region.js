@@ -6,15 +6,20 @@
   const host = document.createElement("div");
   host.style.cssText = "all:initial;position:fixed;inset:0;z-index:2147483647;cursor:crosshair";
   const root = host.attachShadow({ mode: "closed" });
+  // plain colours, no accent: white outline on a dark veil; the hint follows the page's light or dark setting
+  const say = (key, fallback) => (globalThis.chrome ?? globalThis.browser)?.i18n?.getMessage?.(key) || fallback;
   root.innerHTML = `<style>
-    .veil{position:fixed;inset:0;background:rgba(21,20,26,.45);font:500 14px/1.4 system-ui,sans-serif}
-    .box{position:fixed;border:2px solid #ffb800;border-radius:6px;box-shadow:0 0 0 99999px rgba(21,20,26,.5);display:none}
-    .hint{position:fixed;left:50%;top:18px;transform:translateX(-50%);background:#15141a;color:#fbf7ef;padding:8px 14px;border-radius:12px;
-      border:1px solid rgba(255,184,0,.6);box-shadow:0 6px 20px rgba(0,0,0,.35)}
-    .hint b{color:#ffb800;font-weight:600}
-    .size{position:fixed;background:#ffb800;color:#16120a;border-radius:6px;padding:2px 8px;font:600 12px/18px system-ui,sans-serif;display:none}
-  </style><div class="veil"></div><div class="box"></div><div class="size"></div>
-  <div class="hint">Drag over what to clip &nbsp;·&nbsp; <b>Esc</b> to cancel</div>`;
+    .veil{position:fixed;inset:0;background:rgba(0,0,0,.4);font:500 14px/1.4 system-ui,sans-serif}
+    .box{position:fixed;border:2px solid #fff;outline:1px solid rgba(0,0,0,.6);border-radius:4px;box-shadow:0 0 0 99999px rgba(0,0,0,.5);display:none}
+    .hint,.size{background:#1c1c1e;color:#f2f2f3;border:1px solid rgba(255,255,255,.28);box-shadow:0 6px 20px rgba(0,0,0,.35)}
+    .hint{position:fixed;left:50%;top:18px;transform:translateX(-50%);padding:8px 14px;border-radius:12px;font:500 14px/1.4 system-ui,sans-serif}
+    .hint b{font-weight:700}
+    .size{position:fixed;border-radius:6px;padding:2px 8px;font:600 12px/18px system-ui,sans-serif;display:none;box-shadow:none}
+    @media (prefers-color-scheme: light){.hint,.size{background:#fff;color:#1c1c1e;border-color:rgba(0,0,0,.28)}}
+  </style><div class="veil"></div><div class="box"></div><div class="size"></div><div class="hint"></div>`;
+  const hint = root.querySelector(".hint"), esc = document.createElement("b");
+  esc.textContent = say("regionKey", "Esc");
+  hint.append(say("regionDrag", "Drag over what to clip"), " \u00a0·\u00a0 ", esc, " " + say("regionCancel", "to cancel"));
   const box = root.querySelector(".box"), size = root.querySelector(".size"), veil = root.querySelector(".veil");
   let start = null, rect = null;
   const done = (result) => {

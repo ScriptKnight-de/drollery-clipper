@@ -1,11 +1,12 @@
-/* The look of Drollery: warm stone, one golden accent, soft round corners. Light and dark follow the browser. */
+/* Plain colours that follow the browser: the page, text and field colours the browser itself uses for light and dark, in grey
+   steps between them. No accent colour: the one strong colour is the text colour (a button is dark on a light page and light on
+   a dark one). Only a failure and a success keep red and green, because those carry meaning. */
 :root {
   color-scheme: light dark;
-  --bg: light-dark(#fbf7ef, #15141a); --s1: light-dark(#ffffff, #1d1c24); --s2: light-dark(#f1ebdd, #272531);
-  --ln: light-dark(rgba(40,30,10,.12), rgba(255,255,255,.1)); --ln2: light-dark(rgba(40,30,10,.26), rgba(255,255,255,.22));
-  --tx: light-dark(#26222e, #f1eef8); --tx2: light-dark(#5e586c, #b0abc2); --tx3: light-dark(#675f76, #a19cb4);
-  --ac: #ffb800; --ac-on: #16120a; --ac-line: color-mix(in srgb, var(--ac), black 38%);
-  --ac-ink: light-dark(color-mix(in srgb, var(--ac), black 42%), color-mix(in srgb, var(--ac), white 22%));
+  --bg: Canvas; --s1: Field; --s2: color-mix(in srgb, Canvas 90%, CanvasText 10%);
+  --ln: color-mix(in srgb, CanvasText 14%, transparent); --ln2: color-mix(in srgb, CanvasText 30%, transparent);
+  --tx: CanvasText; --tx2: color-mix(in srgb, CanvasText 74%, Canvas); --tx3: color-mix(in srgb, CanvasText 62%, Canvas);
+  --ac: CanvasText; --ac-on: Canvas; --ac-ink: var(--tx2);
   --ok: light-dark(#23895a, #6fd09a); --bad: light-dark(#c43d33, #ff8a80);
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --ease: cubic-bezier(.2,.7,.2,1);
@@ -21,9 +22,9 @@ svg { width: 18px; height: 18px; flex: none; stroke: currentColor; fill: none; s
   border: 1px solid var(--ln2); background: var(--s1); font-weight: 500; transition: transform .12s var(--ease), box-shadow .12s var(--ease), border-color .12s; }
 .btn:hover { border-color: var(--tx3); }
 .btn:focus-visible, .tab:focus-visible, .tile:focus-visible, .icon-btn:focus-visible, .chip button:focus-visible { outline: 2px solid var(--ac); outline-offset: 2px; }
-.btn.primary { background: var(--ac); color: var(--ac-on); border-color: transparent; box-shadow: 0 3px 0 var(--ac-line); font-weight: 600; }
-.btn.primary:hover { transform: translateY(-1px); box-shadow: 0 4px 0 var(--ac-line); }
-.btn.primary:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ac-line); }
+.btn.primary { background: var(--ac); color: var(--ac-on); border-color: transparent; font-weight: 600; }
+.btn.primary:hover { opacity: .88; }
+.btn.primary:active { opacity: .78; }
 .btn[disabled] { opacity: .55; cursor: default; transform: none; }
 .btn.block { width: 100%; }
 .icon-btn { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; border: 1px solid transparent; background: transparent; cursor: pointer; color: var(--tx2); }

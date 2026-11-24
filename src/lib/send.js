@@ -1,5 +1,6 @@
 // Sending one clip to Drollery. Used by the popup and by the one-click menu, so both behave the same.
 import { ApiError } from "./api.js";
+import { t } from "./i18n.js";
 import { filenameFor, guessTitle, describe, parseTags } from "./clip.js";
 import { renderTextCard } from "./textcard.js";
 
@@ -26,7 +27,7 @@ export async function sendClip(api, draft, fields, options = {}) {
     const got = await fetchFile(draft.url);
     if (!got) return queued(await api.ingest(draft.url, clip));          // the browser could not get it: Drollery downloads it itself
     blob = got.blob; name = got.name;
-  } else throw new ApiError("Nothing to send");
+  } else throw new ApiError(t("errNothing"));
 
   const made = await api.upload(blob, name);
   if (made.created) {

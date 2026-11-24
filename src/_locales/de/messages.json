@@ -1,0 +1,357 @@
+{
+  "extName": {
+    "message": "Drollery Clipper"
+  },
+  "extShort": {
+    "message": "Clipper"
+  },
+  "extDescription": {
+    "message": "Bilder, Videos, Sounds, Links, Screenshots und Text von jeder Seite in deine Drollery-Bibliothek übernehmen."
+  },
+  "actionTitle": {
+    "message": "In Drollery speichern"
+  },
+  "optionsTitle": {
+    "message": "Drollery Clipper Optionen"
+  },
+  "saveToDrollery": {
+    "message": "In Drollery speichern"
+  },
+  "menuDetails": {
+    "message": "Mit Details speichern…"
+  },
+  "badgeDuplicate": {
+    "message": "Schon in deiner Drollery"
+  },
+  "badgeQueued": {
+    "message": "Gesendet. Drollery lädt es herunter"
+  },
+  "badgeSaved": {
+    "message": "In Drollery gespeichert"
+  },
+  "badgeFailed": {
+    "message": "Konnte nicht gespeichert werden"
+  },
+  "options": {
+    "message": "Optionen"
+  },
+  "setupTitle": {
+    "message": "Verbinde deine Drollery"
+  },
+  "setupText": {
+    "message": "Gib einmal die Adresse deines Servers und einen API-Schlüssel ein. Schlüssel findest du in Drollery unter Einstellungen › API-Schlüssel."
+  },
+  "openOptions": {
+    "message": "Optionen öffnen"
+  },
+  "tabsLabel": {
+    "message": "Was soll gespeichert werden?"
+  },
+  "tabMedia": {
+    "message": "Medien"
+  },
+  "tabLink": {
+    "message": "Link"
+  },
+  "tabShot": {
+    "message": "Screenshot"
+  },
+  "tabText": {
+    "message": "Text"
+  },
+  "mediaEmpty": {
+    "message": "Auf dieser Seite wurden keine Bilder, Videos oder Sounds gefunden. Versuche den Reiter Link, oder klicke mit der rechten Maustaste auf das, was du willst."
+  },
+  "linkHelp": {
+    "message": "Drollery lädt das Video, Bild oder die Galerie auf dieser Seite selbst herunter. Das klappt bei den meisten Video- und Bildseiten."
+  },
+  "shotVisible": {
+    "message": "Sichtbarer Bereich"
+  },
+  "shotVisibleHint": {
+    "message": "Was du gerade siehst"
+  },
+  "shotRegion": {
+    "message": "Bereich wählen"
+  },
+  "shotRegionHint": {
+    "message": "Zieh auf der Seite darüber"
+  },
+  "shotHelp": {
+    "message": "Das Bild öffnet sich in einem eigenen Fenster, wo du vor dem Speichern Titel und Tags ergänzen kannst."
+  },
+  "shotFailed": {
+    "message": "Das Bild konnte nicht aufgenommen werden"
+  },
+  "textPlaceholder": {
+    "message": "Markiere zuerst Text auf der Seite oder tippe hier"
+  },
+  "textHelp": {
+    "message": "Er wird als Kartenbild gespeichert. Der ganze Text kommt in die Beschreibung."
+  },
+  "fieldTitle": {
+    "message": "Titel"
+  },
+  "titlePlaceholder": {
+    "message": "Leer lassen, dann wählt Drollery"
+  },
+  "fieldDescription": {
+    "message": "Beschreibung"
+  },
+  "descPlaceholder": {
+    "message": "Optional"
+  },
+  "fieldTags": {
+    "message": "Tags"
+  },
+  "tagPlaceholder": {
+    "message": "Tag hinzufügen"
+  },
+  "tagSuggestions": {
+    "message": "Tag-Vorschläge"
+  },
+  "fieldPeople": {
+    "message": "Personen"
+  },
+  "personPlaceholder": {
+    "message": "Personen suchen"
+  },
+  "peopleSuggestions": {
+    "message": "Personen-Vorschläge"
+  },
+  "saveLink": {
+    "message": "Link an Drollery senden"
+  },
+  "saveText": {
+    "message": "Text in Drollery speichern"
+  },
+  "saving": {
+    "message": "Wird gespeichert…"
+  },
+  "somethingWrong": {
+    "message": "Etwas ist schiefgelaufen"
+  },
+  "doneSaved": {
+    "message": "Gespeichert"
+  },
+  "doneDuplicate": {
+    "message": "Schon in deiner Bibliothek"
+  },
+  "doneQueued": {
+    "message": "Unterwegs"
+  },
+  "doneSavedText": {
+    "message": "Es ist jetzt in deiner Bibliothek."
+  },
+  "doneDuplicateText": {
+    "message": "Drollery hat genau diese Datei schon. Tags, die du ergänzt hast, wurden übernommen."
+  },
+  "doneQueuedText": {
+    "message": "Drollery lädt es herunter. Es erscheint gleich in der Bibliothek."
+  },
+  "openInDrollery": {
+    "message": "In Drollery öffnen"
+  },
+  "openLibrary": {
+    "message": "Bibliothek öffnen"
+  },
+  "clipAnother": {
+    "message": "Etwas anderes speichern"
+  },
+  "close": {
+    "message": "Schließen"
+  },
+  "signedInAs": {
+    "message": "Angemeldet als $USER$",
+    "placeholders": {
+      "user": {
+        "content": "$1"
+      }
+    }
+  },
+  "connected": {
+    "message": "Verbunden"
+  },
+  "thisPage": {
+    "message": "Diese Seite"
+  },
+  "clipGone": {
+    "message": "Dieser Clip ist nicht mehr verfügbar. Schließe dieses Fenster und versuche es noch einmal"
+  },
+  "remove": {
+    "message": "$NAME$ entfernen",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "kindImage": {
+    "message": "Bild"
+  },
+  "kindVideo": {
+    "message": "Video"
+  },
+  "kindAudio": {
+    "message": "Audio"
+  },
+  "pageImage": {
+    "message": "Seitenbild"
+  },
+  "optHero": {
+    "message": "Bilder, Videos, Sounds, Links, Screenshots und Text in deine eigene Drollery übernehmen."
+  },
+  "connection": {
+    "message": "Verbindung"
+  },
+  "serverLabel": {
+    "message": "Adresse deiner Drollery"
+  },
+  "keyLabel": {
+    "message": "API-Schlüssel"
+  },
+  "show": {
+    "message": "Anzeigen"
+  },
+  "hide": {
+    "message": "Verbergen"
+  },
+  "keyHelp": {
+    "message": "Öffne in Drollery Einstellungen › API-Schlüssel, erstelle einen Schlüssel für diesen Browser und füge ihn hier ein. Er wird nur in diesem Browser gespeichert."
+  },
+  "testConnection": {
+    "message": "Verbindung testen"
+  },
+  "save": {
+    "message": "Speichern"
+  },
+  "clippingTitle": {
+    "message": "Beim Speichern"
+  },
+  "includeSource": {
+    "message": "Seitenadresse zur Beschreibung hinzufügen"
+  },
+  "includeSourceHelp": {
+    "message": "Damit du zurückfindest, woher es kam."
+  },
+  "defaultTags": {
+    "message": "Tags für jeden Clip"
+  },
+  "defaultTagsPlaceholder": {
+    "message": "z. B. geclippt"
+  },
+  "defaultTagsHelp": {
+    "message": "Getrennt durch Leerzeichen oder Kommas. Sie werden für dich eingetragen und lassen sich bei jedem Clip ändern."
+  },
+  "downloadSelf": {
+    "message": "Den Browser Dateien selbst herunterladen lassen"
+  },
+  "downloadSelfHelp": {
+    "message": "Manche Seiten lassen nur dich, nicht einen Server, ihre Bilder herunterladen. Dafür fragt der Browser nach Zugriff auf alle Seiten; ohne das lädt Drollery von der Adresse herunter."
+  },
+  "howTitle": {
+    "message": "So geht's"
+  },
+  "howToolbar": {
+    "message": "Symbolleisten-Knopf"
+  },
+  "howToolbarText": {
+    "message": "Wähle ein Bild, Video oder einen Sound von der Seite, sende den Seitenlink, mache einen Screenshot oder speichere markierten Text. Ergänze vorher Titel, Tags und Personen."
+  },
+  "howRight": {
+    "message": "Rechtsklick"
+  },
+  "howRightText": {
+    "message": "Auf einem Bild, Video, Sound, Link, markiertem Text oder der Seite: <i>Drollery › In Drollery speichern</i> sendet es sofort, <i>Mit Details speichern…</i> öffnet es zum Bearbeiten."
+  },
+  "pasteKey": {
+    "message": "Füge einen API-Schlüssel ein"
+  },
+  "connecting": {
+    "message": "Verbinde…"
+  },
+  "needPermission": {
+    "message": "Der Browser braucht deine Erlaubnis, mit dieser Adresse zu sprechen"
+  },
+  "savedDot": {
+    "message": "Gespeichert."
+  },
+  "connectedAs": {
+    "message": "Mit Drollery verbunden als $USER$",
+    "placeholders": {
+      "user": {
+        "content": "$1"
+      }
+    }
+  },
+  "connectedAsV": {
+    "message": "Mit Drollery $VERSION$ verbunden als $USER$",
+    "placeholders": {
+      "version": {
+        "content": "$1"
+      },
+      "user": {
+        "content": "$2"
+      }
+    }
+  },
+  "errNoServer": {
+    "message": "Gib die Adresse deiner Drollery ein"
+  },
+  "errNotAddress": {
+    "message": "Das ist keine Webadresse"
+  },
+  "errScheme": {
+    "message": "Die Adresse muss mit http:// oder https:// beginnen"
+  },
+  "errCreds": {
+    "message": "Lass Benutzername und Passwort aus der Adresse weg"
+  },
+  "err401": {
+    "message": "Drollery hat den Schlüssel nicht akzeptiert. Prüfe ihn in den Optionen"
+  },
+  "err413": {
+    "message": "Die Datei ist zu groß für diese Drollery"
+  },
+  "err415": {
+    "message": "Drollery kann diese Art von Datei nicht verwenden"
+  },
+  "err422": {
+    "message": "Drollery hat diese Adresse abgelehnt"
+  },
+  "err503": {
+    "message": "Diese Drollery ist noch nicht eingerichtet"
+  },
+  "err500": {
+    "message": "Drollery hatte ein Problem. Versuche es gleich noch einmal"
+  },
+  "errOther": {
+    "message": "Drollery hat mit einem Fehler geantwortet ($STATUS$)",
+    "placeholders": {
+      "status": {
+        "content": "$1"
+      }
+    }
+  },
+  "errTimeout": {
+    "message": "Drollery hat zu lange nicht geantwortet"
+  },
+  "errUnreachable": {
+    "message": "Drollery ist nicht erreichbar. Prüfe die Adresse und deine Verbindung"
+  },
+  "errNothing": {
+    "message": "Nichts zu senden"
+  },
+  "sourceLabel": {
+    "message": "Quelle"
+  },
+  "regionDrag": {
+    "message": "Zieh über das, was gespeichert werden soll"
+  },
+  "regionKey": {
+    "message": "Esc"
+  },
+  "regionCancel": {
+    "message": "zum Abbrechen"
+  }
+}

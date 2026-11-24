@@ -28,7 +28,7 @@
   }
   for (const sel of ['meta[property="og:image"]', 'meta[name="twitter:image"]']) {
     const url = abs(document.querySelector(sel)?.content || "");
-    if (web(url)) add({ kind: "image", url, alt: "Page image", shown: 0, og: true });
+    if (web(url)) add({ kind: "image", url, alt: (globalThis.browser ?? globalThis.chrome)?.i18n?.getMessage?.("pageImage") || "Page image", shown: 0, og: true });
   }
   media.sort((a, b) => (b.shown || 0) - (a.shown || 0));
 

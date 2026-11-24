@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-title-key="optionsTitle">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -11,38 +11,38 @@
 <main class="page">
   <header class="hero">
     <img class="logo big" src="../icons/icon-32.png" alt="">
-    <div><h1>Drollery Clipper</h1><p class="hint">Clip images, videos, sounds, links, screenshots and text into your own Drollery.</p></div>
+    <div><h1 data-i18n="extName">Drollery Clipper</h1><p class="hint" data-i18n="optHero">Clip images, videos, sounds, links, screenshots and text into your own Drollery.</p></div>
   </header>
 
   <form id="form" class="card" autocomplete="off">
-    <h2>Connection</h2>
-    <div class="field"><label for="server">Address of your Drollery</label>
+    <h2 data-i18n="connection">Connection</h2>
+    <div class="field"><label for="server" data-i18n="serverLabel">Address of your Drollery</label>
       <input class="input" id="server" type="url" inputmode="url" placeholder="https://drollery.example.org" spellcheck="false"></div>
-    <div class="field"><label for="key">API key</label>
+    <div class="field"><label for="key" data-i18n="keyLabel">API key</label>
       <div class="row"><input class="input" id="key" type="password" placeholder="drl_…" spellcheck="false" autocomplete="off">
-        <button class="btn" type="button" id="show-key" aria-pressed="false">Show</button></div>
-      <span class="hint">In Drollery open Settings › API keys, make a key for this browser and paste it here. It is stored only in this browser.</span></div>
+        <button class="btn" type="button" id="show-key" aria-pressed="false" data-i18n="show">Show</button></div>
+      <span class="hint" data-i18n="keyHelp">In Drollery open Settings › API keys, make a key for this browser and paste it here. It is stored only in this browser.</span></div>
     <div class="row end">
       <span id="status" class="status" role="status" aria-live="polite"></span>
-      <button class="btn" type="button" id="test">Test connection</button>
-      <button class="btn primary" type="submit" id="save">Save</button>
+      <button class="btn" type="button" id="test" data-i18n="testConnection">Test connection</button>
+      <button class="btn primary" type="submit" id="save" data-i18n="save">Save</button>
     </div>
   </form>
 
   <section class="card">
-    <h2>Clipping</h2>
-    <label class="check"><input type="checkbox" id="includeSource"><span><b>Add the page address to the description</b><small>So you can find your way back to where it came from.</small></span></label>
-    <div class="field"><label for="defaultTags">Tags for every clip</label>
-      <input class="input" id="defaultTags" placeholder="e.g. clipped" spellcheck="false">
-      <span class="hint">Separated by spaces or commas. They are filled in for you and can be changed for each clip.</span></div>
-    <label class="check"><input type="checkbox" id="download"><span><b>Let the browser download files itself</b><small>Some sites only let you, not a server, download their images. This asks the browser for access to all sites; without it Drollery downloads from the address.</small></span></label>
+    <h2 data-i18n="clippingTitle">Clipping</h2>
+    <label class="check"><input type="checkbox" id="includeSource"><span><b data-i18n="includeSource">Add the page address to the description</b><small data-i18n="includeSourceHelp">So you can find your way back to where it came from.</small></span></label>
+    <div class="field"><label for="defaultTags" data-i18n="defaultTags">Tags for every clip</label>
+      <input class="input" id="defaultTags" placeholder="e.g. clipped" data-i18n-placeholder="defaultTagsPlaceholder" spellcheck="false">
+      <span class="hint" data-i18n="defaultTagsHelp">Separated by spaces or commas. They are filled in for you and can be changed for each clip.</span></div>
+    <label class="check"><input type="checkbox" id="download"><span><b data-i18n="downloadSelf">Let the browser download files itself</b><small data-i18n="downloadSelfHelp">Some sites only let you, not a server, download their images. This asks the browser for access to all sites; without it Drollery downloads from the address.</small></span></label>
   </section>
 
   <section class="card">
-    <h2>How to clip</h2>
+    <h2 data-i18n="howTitle">How to clip</h2>
     <ul class="how">
-      <li><b>Toolbar button</b>Pick an image, video or sound from the page, send the page link, take a screenshot, or save selected text. Add title, tags and people first.</li>
-      <li><b>Right-click</b>On an image, video, sound, link, selected text or the page: <i>Drollery › Save to Drollery</i> sends it at once, <i>Clip with details…</i> opens it for editing.</li>
+      <li><b data-i18n="howToolbar">Toolbar button</b><span data-i18n="howToolbarText">Pick an image, video or sound from the page, send the page link, take a screenshot, or save selected text. Add title, tags and people first.</span></li>
+      <li><b data-i18n="howRight">Right-click</b><span data-i18n-rich="howRightText">On an image, video, sound, link, selected text or the page: <i>Drollery › Save to Drollery</i> sends it at once, <i>Clip with details…</i> opens it for editing.</span></li>
     </ul>
   </section>
 </main>

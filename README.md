@@ -8,6 +8,9 @@ A browser extension for **Chrome** (and other Chromium browsers) and **Firefox**
 - **A screenshot**: the visible part of the page or an area you drag.
 - **Selected text**: saved as a card picture, with the full text and its source in the description.
 
+It speaks **English and German** (one package: the browser's own language decides) and takes its colours from the browser's light or
+dark setting, in plain greys with no accent colour.
+
 Before saving you can set a **title, description, tags and people**. Tags and people are suggested from your library while you
 type. Everything is sent straight to your own server with an API key; there is no other service in between.
 
@@ -36,13 +39,29 @@ while its window opens).
 Build it first (Node 20 or newer, nothing to install):
 
 ```sh
-npm run build        # dist/chrome, dist/firefox and a zip of each
+npm run build        # dist/chrome and dist/firefox, and one package for each browser
 npm test
 ```
 
-- **Chrome, Edge, Brave:** open `chrome://extensions`, switch on *Developer mode*, choose *Load unpacked* and pick `dist/chrome`.
-- **Firefox:** open `about:debugging#/runtime/this-firefox`, choose *Load Temporary Add-on* and pick `dist/firefox/manifest.json`.
-  For a permanent install the zip has to be signed by Mozilla (`dist/drollery-clipper-firefox-*.zip` is ready to submit).
+The build leaves these in `dist/`:
+
+| File | For |
+|---|---|
+| `drollery-clipper-chrome-<version>.crx` | Chrome, Edge, Brave: Chrome's own extension format, signed with your key |
+| `drollery-clipper-chrome-<version>.zip` | the same files as a zip: this is what the Chrome Web Store takes |
+| `drollery-clipper-firefox-<version>.xpi` | Firefox's own extension format |
+
+- **Chrome, Edge, Brave:** open `chrome://extensions`, switch on *Developer mode* and drag the `.crx` onto the page (or choose *Load
+  unpacked* and pick `dist/chrome`). Chrome on Windows and macOS only installs a `.crx` that comes from the Web Store (or one a
+  policy allows); there, use *Load unpacked*, or upload the `.zip` to the Web Store.
+- **Firefox:** the `.xpi` is not signed, and Firefox only runs signed add-ons permanently (Firefox Developer Edition, Nightly and ESR
+  can switch the check off in `about:config`: `xpinstall.signatures.required`). For a permanent install in the normal Firefox, have
+  Mozilla sign the `.xpi` (a free *unlisted* add-on at addons.mozilla.org), then open the signed file in Firefox. To try it first:
+  `about:debugging#/runtime/this-firefox`, *Load Temporary Add-on*, and pick `dist/firefox/manifest.json`.
+
+**The signing key.** The `.crx` is signed with an RSA key that `npm run build` makes once, in
+`~/.chrome-extension-keys/drollery-clipper/key.pem` (set `CLIPPER_CRX_KEY` to use another place). It never goes into the repository. The
+key decides the extension's id, which is printed at the end of the build: keep the file, or the next build is a different extension.
 
 ## How it is built
 
@@ -51,13 +70,15 @@ writes the one manifest that differs (Chrome declares a service worker, Firefox 
 
 ```
 src/background.js      menus, one-click saving, the screenshot steps that go on after the popup closes
+src/_locales/          the words, English and German (messages.json); lib/i18n.js reads them, pages mark their texts with data-i18n
 src/popup/             the toolbar popup (also opened as a window for screenshots and "Clip with details")
 src/options/           connection and clipping settings
 src/content/           scan.js reads the page when the popup opens, region.js is the drag overlay
 src/lib/               api (Drollery's HTTP API), send (one clip), clip (pure helpers), textcard (text as a picture), settings
 ```
 
-`tests/` holds the unit tests (`node --test`): the helpers, how a clip is sent (with a fake Drollery), and that both builds are
-complete and need nothing from outside. The icon is the same fixed pixel jester as Drollery's favicon (it does not follow the highlight colour). The files in `src/icons/` are made by Drollery's `scripts/make_icons.py --also <this folder>/src/icons`.
+`tests/` holds the unit tests (`node --test`): the helpers, how a clip is sent (with a fake Drollery), that both builds are
+complete and need nothing from outside, that the `.crx` is signed correctly, and that English and German have the same messages and
+every text on a page is translated. To add a language, copy `src/_locales/en` to a new folder named with its code and translate it. The icon is the same fixed pixel jester as Drollery's favicon (it does not follow the highlight colour). The files in `src/icons/` are made by Drollery's `scripts/make_icons.py --also <this folder>/src/icons`.
 
 MIT licensed, see [LICENSE](LICENSE).
