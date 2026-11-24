@@ -78,3 +78,5 @@ main { display: flex; flex-direction: column; min-height: 0; flex: 1; }
 @media (prefers-reduced-motion: reduce) { .check { animation: none; } .tile, .shot, .btn { transition: none; } }
 .spin { animation: spin .8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
+.blocked { display: grid; gap: 10px; padding: 8px 2px; }
+.blocked .hint { overflow-wrap: anywhere; }
