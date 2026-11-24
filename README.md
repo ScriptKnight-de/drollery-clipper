@@ -81,4 +81,24 @@ src/lib/               api (Drollery's HTTP API), send (one clip), clip (pure he
 complete and need nothing from outside, that the `.crx` is signed correctly, and that English and German have the same messages and
 every text on a page is translated. To add a language, copy `src/_locales/en` to a new folder named with its code and translate it. The icon is the same fixed pixel jester as Drollery's favicon (it does not follow the highlight colour). The files in `src/icons/` are made by Drollery's `scripts/make_icons.py --also <this folder>/src/icons`.
 
+## Releasing
+
+Releases are made by hand on the machine that holds the signing key; there is no CI. In this folder, with `X.Y.Z` the new version:
+
+1. **Version.** Put `X.Y.Z` in `package.json` and in `src/manifest.json` (a test fails when they differ).
+2. **Test and build.** `npm test && npm run build`. The three files of this version are now in `dist/`
+   (`drollery-clipper-chrome-X.Y.Z.crx`, `.zip` and `drollery-clipper-firefox-X.Y.Z.xpi`), and the build prints the extension id.
+   It must be the id of the earlier releases (`bhapddhcegiilpjdhodhflelnjhemejd` for 0.2.0); another id means the wrong key was used.
+3. **Commit, tag, push.**
+   ```sh
+   git add -A && git commit -m "chore: release X.Y.Z"
+   git tag -a vX.Y.Z -m "Drollery Clipper X.Y.Z"
+   git push origin main vX.Y.Z
+   ```
+4. **Publish** the three files with the release.
+
+**The signing key** is `~/.chrome-extension-keys/drollery-clipper/key.pem`, made by the first build and kept outside the repository. Back
+it up: it decides the extension's id, and a different key makes every later `.crx` a different extension. `CLIPPER_CRX_KEY` points the
+build at another key file.
+
 MIT licensed, see [LICENSE](LICENSE).
