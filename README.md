@@ -81,4 +81,38 @@ src/lib/               api (Drollery's HTTP API), send (one clip), clip (pure he
 complete and need nothing from outside, that the `.crx` is signed correctly, and that English and German have the same messages and
 every text on a page is translated. To add a language, copy `src/_locales/en` to a new folder named with its code and translate it. The icon is the same fixed pixel jester as Drollery's favicon (it does not follow the highlight colour). The files in `src/icons/` are made by Drollery's `scripts/make_icons.py --also <this folder>/src/icons`.
 
+## Releasing
+
+Releases are made by hand on the machine that holds the signing key; there is no CI. In this folder, with `X.Y.Z` the new version:
+
+1. **Version.** Put `X.Y.Z` in `package.json` and in `src/manifest.json` (a test fails when they differ).
+2. **Test and build.** `npm test && npm run build`. The three files of this version are now in `dist/`
+   (`drollery-clipper-chrome-X.Y.Z.crx`, `.zip` and `drollery-clipper-firefox-X.Y.Z.xpi`), and the build prints the extension id.
+   It must be the id of the earlier releases (`bhapddhcegiilpjdhodhflelnjhemejd` for 0.2.0); another id means the wrong key was used.
+3. **Commit, tag, push.**
+   ```sh
+   git add -A && git commit -m "chore: release X.Y.Z"
+   git tag -a vX.Y.Z -m "Drollery Clipper X.Y.Z"
+   git push origin main vX.Y.Z
+   ```
+4. **Release on Forgejo, with the files.** `dist/` is not in git, so the files go onto the release itself. The login comes from git's
+   credential store and is never printed:
+   ```sh
+   V=X.Y.Z
+   read -r U P < <(printf 'protocol=https\nhost=forgejo.scriptknight.de\n\n' | git credential fill | awk -F= '/^username/{u=$2}/^password/{p=$2}END{print u,p}')
+   API=https://forgejo.scriptknight.de/api/v1/repos/scriptknight/drollery-clipper
+   ID=$(curl -s -u "$U:$P" -H "Content-Type: application/json" \
+     -d "{\"tag_name\":\"v$V\",\"name\":\"Drollery Clipper $V\",\"body\":\"What changed, and what the three files are for.\"}" \
+     "$API/releases" | python3 -c "import sys,json;print(json.load(sys.stdin)['id'])")
+   for f in dist/drollery-clipper-*-$V.*; do
+     curl -s -o /dev/null -w "$(basename "$f") %{http_code}\n" -u "$U:$P" -F "attachment=@$f" "$API/releases/$ID/assets?name=$(basename "$f")"
+   done
+   ```
+   Every file should answer `201`. The download links on the release page use the server's internal address
+   (`192.168.20.164:3000`), so they only work inside your network.
+
+**The signing key** is `~/.chrome-extension-keys/drollery-clipper/key.pem`, made by the first build and kept outside the repository. Back
+it up: it decides the extension's id, and a different key makes every later `.crx` a different extension. `CLIPPER_CRX_KEY` points the
+build at another key file.
+
 MIT licensed, see [LICENSE](LICENSE).
