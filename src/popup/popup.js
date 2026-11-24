@@ -36,6 +36,7 @@ async function init() {
 
   wireTabs(); wireTags(); wirePeople();
   $("save").addEventListener("click", save);
+  $("media-allow").addEventListener("click", allowSite);
   $("done-open").addEventListener("click", () => { ext.tabs.create({ url: state.saved?.id ? state.api.itemUrl(state.saved.id) : state.api.base }); });
   $("done-again").addEventListener("click", () => { if (state.draft) window.close(); else location.reload(); });
   renderTags(); renderPeople(); render();
@@ -46,8 +47,12 @@ async function openPage() {
   const [tab] = await ext.tabs.query({ active: true, currentWindow: true });
   state.tab = tab;
   let scan = null;
+  state.scanError = "";
   if (tab?.id != null && /^https?:/i.test(tab.url ?? "")) {
-    try { scan = (await ext.scripting.executeScript({ target: { tabId: tab.id }, files: ["content/scan.js"] }))[0]?.result ?? null; } catch { /* a page the browser does not let us read */ }
+    try {
+      scan = (await ext.scripting.executeScript({ target: { tabId: tab.id }, files: ["content/scan.js"] }))[0]?.result ?? null;
+      if (!scan) state.scanError = t("scanNoAnswer");
+    } catch (e) { state.scanError = e?.message || String(e); }       // a page the browser does not let us read: say why instead of "nothing found"
   }
   state.page = scan ?? { url: tab?.url ?? "", title: tab?.title ?? "", description: "", selection: "", media: [] };
   state.media = state.page.media;
@@ -59,6 +64,13 @@ async function openPage() {
   state.mode = state.page.selection ? "text" : state.media.length ? "media" : web ? "link" : "text";
   if (!web) { for (const m of ["media", "link", "shot"]) document.querySelector(`.tab[data-mode=${m}]`).disabled = true; }
   buildGrid();
+}
+
+/** Firefox (and Chrome, on some pages) only lets the clipper read a page after the person allows the site: ask, then look again. */
+async function allowSite() {
+  try {
+    if (await ext.permissions.request({ origins: [new URL(state.tab.url).origin + "/*"] })) await openPage();
+  } catch (e) { state.scanError = e?.message || String(e); render(); }
 }
 
 async function openDraft(id) {
@@ -118,7 +130,10 @@ function render() {
   $("save").disabled = !ready;
   $("save-text").textContent = t(({ link: "saveLink", media: "saveToDrollery", text: "saveText", shot: "saveToDrollery" })[mode] ?? "saveToDrollery");
   document.querySelectorAll(".tile").forEach((t, i) => t.setAttribute("aria-pressed", String(i === state.picked)));
-  $("media-empty").hidden = state.media.length > 0 || !!draft;
+  const blocked = Boolean(state.scanError) && state.media.length === 0 && !draft;
+  $("media-empty").hidden = state.media.length > 0 || !!draft || blocked;
+  $("media-blocked").hidden = !blocked;
+  $("media-blocked-text").textContent = blocked ? t("mediaBlocked", state.scanError) : "";
   $("media-grid").hidden = state.media.length === 0;
 }
 document.addEventListener("input", (e) => { if (e.target.id === "text-body") render(); });

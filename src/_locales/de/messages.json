@@ -353,5 +353,19 @@
   },
   "regionCancel": {
     "message": "zum Abbrechen"
+  },
+  "mediaBlocked": {
+    "message": "Die Seite konnte nicht gelesen werden: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
+  },
+  "allowSite": {
+    "message": "Diese Seite erlauben"
+  },
+  "scanNoAnswer": {
+    "message": "der Browser hat nicht geantwortet"
   }
 }
