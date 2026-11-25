@@ -367,5 +367,26 @@
   },
   "scanNoAnswer": {
     "message": "der Browser hat nicht geantwortet"
+  },
+  "filterAll": {
+    "message": "Alle"
+  },
+  "filterImages": {
+    "message": "Bilder"
+  },
+  "filterVideos": {
+    "message": "Videos"
+  },
+  "filterSounds": {
+    "message": "Sounds"
+  },
+  "hideSmall": {
+    "message": "Kleine Bilder ausblenden"
+  },
+  "filterNone": {
+    "message": "Nichts passt. Wähle „Alle“ oder schalte „Kleine Bilder ausblenden“ aus."
+  },
+  "filterLabel": {
+    "message": "Anzeigen"
   }
 }
