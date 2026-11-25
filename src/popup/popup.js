@@ -4,6 +4,7 @@ import { Drollery } from "../lib/api.js";
 import { sendClip } from "../lib/send.js";
 import { addTag, hostOf } from "../lib/clip.js";
 import { t, translatePage } from "../lib/i18n.js";
+import { scanPage } from "../content/scan.js";
 
 const $ = (id) => document.getElementById(id);
 const ICONS = {
@@ -50,7 +51,7 @@ async function openPage() {
   state.scanError = "";
   if (tab?.id != null && /^https?:/i.test(tab.url ?? "")) {
     try {
-      scan = (await ext.scripting.executeScript({ target: { tabId: tab.id }, files: ["content/scan.js"] }))[0]?.result ?? null;
+      scan = (await ext.scripting.executeScript({ target: { tabId: tab.id }, func: scanPage }))[0]?.result ?? null;
       if (!scan) state.scanError = t("scanNoAnswer");
     } catch (e) { state.scanError = e?.message || String(e); }       // a page the browser does not let us read: say why instead of "nothing found"
   }

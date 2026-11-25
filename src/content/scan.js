@@ -1,5 +1,7 @@
-// Runs inside the page when the popup opens (injected on demand, never on its own). The value of the last expression is sent back.
-(() => {
+// Reads the page when the popup opens. The popup hands this function to scripting.executeScript, which runs it inside the page
+// (on demand, never on its own) and returns what it returns. It must stay self-contained: only the page's own globals are
+// available there, no imports and nothing from this file.
+export function scanPage() {
   const abs = (u) => { if (!u) return ""; try { return new URL(u, location.href).href; } catch { return ""; } };
   const web = (u) => /^https?:\/\//i.test(u);
   const seen = new Set(), media = [];
@@ -40,4 +42,4 @@
     selection: String(getSelection() || "").trim().slice(0, 5000),
     media: media.slice(0, 60),
   };
-})();
+}
