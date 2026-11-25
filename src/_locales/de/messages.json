@@ -388,5 +388,66 @@
   },
   "filterLabel": {
     "message": "Anzeigen"
+  },
+  "saveMany": {
+    "message": "$N$ in Drollery speichern",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "savingMany": {
+    "message": "Speichere $N$ von $TOTAL$…",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "titleMany": {
+    "message": "Jede Datei behält ihren eigenen Titel"
+  },
+  "selectedCount": {
+    "message": "$N$ gewählt",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "selectShown": {
+    "message": "Alle angezeigten wählen"
+  },
+  "selectNone": {
+    "message": "Auswahl aufheben"
+  },
+  "doneMany": {
+    "message": "$N$ Clips gesendet",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "doneManyText": {
+    "message": "$SAVED$ gespeichert, $DUP$ schon vorhanden, $QUEUED$ werden geladen, $FAILED$ fehlgeschlagen.",
+    "placeholders": {
+      "saved": {
+        "content": "$1"
+      },
+      "dup": {
+        "content": "$2"
+      },
+      "queued": {
+        "content": "$3"
+      },
+      "failed": {
+        "content": "$4"
+      }
+    }
   }
 }

@@ -16,7 +16,7 @@ const ICONS = {
 };
 const icon = (name) => { const t = document.createElement("template"); t.innerHTML = ICONS[name]; return t.content.firstChild; };
 
-const state = { s: null, api: null, mode: "link", page: null, media: [], picked: -1, filter: "all", hideSmall: false, draft: null, tags: [], people: [], saved: null };
+const state = { s: null, api: null, mode: "link", page: null, media: [], picks: new Set(), filter: "all", hideSmall: false, draft: null, tags: [], people: [], saved: null };
 const picture = new Map();                                              // person id -> local address of the picture
 
 init().catch((e) => fail(e));
@@ -38,6 +38,8 @@ async function init() {
   wireTabs(); wireTags(); wirePeople();
   $("save").addEventListener("click", save);
   $("media-allow").addEventListener("click", allowSite);
+  $("pick-all").addEventListener("click", () => { state.media.forEach((m, i) => { if (visible(m)) state.picks.add(i); }); render(); });
+  $("pick-clear").addEventListener("click", () => { state.picks.clear(); render(); });
   $("hide-small").addEventListener("change", (e) => { state.hideSmall = e.target.checked; buildGrid(); render(); });
   $("done-open").addEventListener("click", () => { ext.tabs.create({ url: state.saved?.id ? state.api.itemUrl(state.saved.id) : state.api.base }); });
   $("done-again").addEventListener("click", () => { if (state.draft) window.close(); else location.reload(); });
@@ -125,13 +127,13 @@ function buildGrid() {
     if (!visible(m)) return;
     shown++;
     const b = document.createElement("button");
-    b.className = "tile"; b.type = "button"; b.dataset.i = String(i); b.setAttribute("aria-pressed", String(i === state.picked)); b.title = m.alt || m.url;
+    b.className = "tile"; b.type = "button"; b.dataset.i = String(i); b.setAttribute("aria-pressed", String(state.picks.has(i))); b.title = m.alt || m.url;
     if (m.kind === "image" || m.poster) { const img = document.createElement("img"); img.src = m.kind === "image" ? m.url : m.poster; img.alt = ""; img.loading = "lazy"; img.referrerPolicy = "no-referrer"; b.append(img); }
     else { const big = document.createElement("span"); big.className = "bigicon"; big.append(icon(m.kind)); b.append(big); }
     const kind = document.createElement("span"); kind.className = "kind"; kind.append(icon(m.kind), m.w && m.h ? `${m.w}×${m.h}` : t("kind" + m.kind[0].toUpperCase() + m.kind.slice(1)));
     const tick = document.createElement("span"); tick.className = "tick"; tick.append(icon("tick"));
     b.append(kind, tick);
-    b.addEventListener("click", () => { state.picked = state.picked === i ? -1 : i; render(); });
+    b.addEventListener("click", () => { if (!state.picks.delete(i)) state.picks.add(i); render(); });
     grid.append(b);
   });
   state.shown = shown;
@@ -156,11 +158,16 @@ function render() {
   for (const tab of document.querySelectorAll(".tab")) tab.setAttribute("aria-selected", String(tab.dataset.mode === mode));
   for (const name of ["media", "link", "shot", "text"]) $(`panel-${name}`).hidden = draft ? !(name === mode && name !== "shot") : name !== mode;
   if (draft && draft.kind === "media" && draft.mediaKind === "image") $("panel-link").hidden = true;
-  const ready = mode === "shot" ? Boolean(draft) : mode === "media" ? state.picked >= 0 : mode === "text" ? Boolean($("text-body").value.trim()) : true;
+  const ready = mode === "shot" ? Boolean(draft) : mode === "media" ? state.picks.size > 0 : mode === "text" ? Boolean($("text-body").value.trim()) : true;
   $("form").hidden = $("foot").hidden = !(mode !== "shot" || draft);
   $("save").disabled = !ready;
-  $("save-text").textContent = t(({ link: "saveLink", media: "saveToDrollery", text: "saveText", shot: "saveToDrollery" })[mode] ?? "saveToDrollery");
-  document.querySelectorAll(".tile").forEach((tile) => tile.setAttribute("aria-pressed", String(Number(tile.dataset.i) === state.picked)));
+  const many = mode === "media" && !draft && state.picks.size > 1;
+  $("save-text").textContent = many ? t("saveMany", state.picks.size) : t(({ link: "saveLink", media: "saveToDrollery", text: "saveText", shot: "saveToDrollery" })[mode] ?? "saveToDrollery");
+  $("title").disabled = many;                                      // one title cannot fit several files: each keeps its own
+  $("title").placeholder = many ? t("titleMany") : t("titlePlaceholder");
+  $("pick-count").textContent = state.picks.size ? t("selectedCount", state.picks.size) : "";
+  $("pick-clear").hidden = state.picks.size === 0;
+  document.querySelectorAll(".tile").forEach((tile) => tile.setAttribute("aria-pressed", String(state.picks.has(Number(tile.dataset.i)))));
   const blocked = Boolean(state.scanError) && state.media.length === 0 && !draft;
   $("media-empty").hidden = state.media.length > 0 || !!draft || blocked;
   $("media-blocked").hidden = !blocked;
@@ -266,7 +273,7 @@ function wirePeople() {
 }
 
 // ---------------------------------------------------------------- saving
-function currentDraft() {
+function currentDraft(index = [...state.picks][0]) {
   const page = { pageUrl: state.page?.url ?? "", pageTitle: state.page?.title ?? "" };
   if (state.draft) {
     const d = state.draft;
@@ -274,7 +281,7 @@ function currentDraft() {
     return d;
   }
   if (state.mode === "media") {
-    const m = state.media[state.picked];
+    const m = state.media[index];
     return m.streaming ? { kind: "link", url: m.url, ...page } : { kind: "media", url: m.url, mediaKind: m.kind, ...page };
   }
   if (state.mode === "text") return { kind: "text", text: $("text-body").value.trim(), ...page };
@@ -290,7 +297,12 @@ async function save() {
   btn.querySelector("svg").classList.add("spin");
   try {
     const fields = { title: $("title").value, description: $("desc").value, tags: state.tags, people: state.people.map((p) => p.id) };
-    state.saved = await sendClip(state.api, currentDraft(), fields, { includeSource: state.s.includeSource });
+    const options = { includeSource: state.s.includeSource };
+    if (state.mode === "media" && !state.draft && state.picks.size > 1) {
+      state.saved = await sendMany(fields, options);
+    } else {
+      state.saved = await sendClip(state.api, currentDraft(), fields, options);
+    }
     finish(state.saved);
   } catch (e) {
     $("error").textContent = e.message || t("somethingWrong"); $("error").hidden = false;
@@ -298,8 +310,31 @@ async function save() {
   }
 }
 
+/** Send every picked file one after the other (the server and the page are not hit all at once). One failing file does not stop the rest. */
+async function sendMany(fields, options) {
+  const picks = [...state.picks].sort((a, b) => a - b);
+  const sum = { status: "many", saved: 0, duplicate: 0, queued: 0, failed: 0, firstError: "", total: picks.length };
+  for (const [n, index] of picks.entries()) {
+    $("save-text").textContent = t("savingMany", n + 1, picks.length);
+    try {
+      const r = await sendClip(state.api, currentDraft(index), { ...fields, title: "" }, options);
+      sum[r.status] += 1;
+    } catch (e) { sum.failed += 1; sum.firstError ||= e.message || String(e); }
+  }
+  if (sum.failed === sum.total) throw new Error(sum.firstError || t("somethingWrong"));
+  return sum;
+}
+
 function finish(r) {
   $("main").hidden = true; $("done").hidden = false;
+  if (r.status === "many") {
+    document.querySelector(".check").classList.remove("dup");
+    $("done-title").textContent = t("doneMany", r.total);
+    $("done-text").textContent = t("doneManyText", r.saved, r.duplicate + 0, r.queued, r.failed) + (r.failed && r.firstError ? ` (${r.firstError})` : "");
+    $("done-open").textContent = t("openLibrary");
+    $("done-again").textContent = t("clipAnother");
+    return;
+  }
   const dup = r.status === "duplicate";
   document.querySelector(".check").classList.toggle("dup", dup);
   $("done-title").textContent = dup ? t("doneDuplicate") : r.status === "queued" ? t("doneQueued") : t("doneSaved");
