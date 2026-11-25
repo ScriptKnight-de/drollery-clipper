@@ -84,3 +84,13 @@ test("a screenshot is uploaded as a png", async () => {
 test("nothing to send is an error, not a silent success", async () => {
   await assert.rejects(sendClip(fakeApi(), { kind: "nope" }, { tags: [] }, {}), /Nothing to send/);
 });
+
+test("when the browser cannot get a file, Drollery is told which page it was on", async () => {
+  const api = fakeApi();
+  globalThis.fetch = async () => { throw new TypeError("blocked by CORS"); };
+  try {
+    const r = await sendClip(api, { kind: "media", url: "https://img.example/x", pageUrl: "https://p.example/gallery", pageTitle: "Gallery" }, { title: "", description: "", tags: [], people: [] }, { includeSource: false });
+    assert.deepEqual(r, { status: "queued", jobId: 7 });
+    assert.equal(api.calls[0][2].referer, "https://p.example/gallery");
+  } finally { restore(); }
+});
