@@ -73,7 +73,7 @@ src/background.js      menus, one-click saving, the screenshot steps that go on 
 src/_locales/          the words, English and German (messages.json); lib/i18n.js reads them, pages mark their texts with data-i18n
 src/popup/             the toolbar popup (also opened as a window for screenshots and "Clip with details")
 src/options/           connection and clipping settings
-src/content/           scan.js reads the page when the popup opens, region.js is the drag overlay
+src/content/           scan.js (a function the popup injects) reads the page when the popup opens, region.js is the drag overlay
 src/lib/               api (Drollery's HTTP API), send (one clip), clip (pure helpers), textcard (text as a picture), settings
 ```
 
