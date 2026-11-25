@@ -16,7 +16,7 @@ const ICONS = {
 };
 const icon = (name) => { const t = document.createElement("template"); t.innerHTML = ICONS[name]; return t.content.firstChild; };
 
-const state = { s: null, api: null, mode: "link", page: null, media: [], picked: -1, draft: null, tags: [], people: [], saved: null };
+const state = { s: null, api: null, mode: "link", page: null, media: [], picked: -1, filter: "all", hideSmall: false, draft: null, tags: [], people: [], saved: null };
 const picture = new Map();                                              // person id -> local address of the picture
 
 init().catch((e) => fail(e));
@@ -38,6 +38,7 @@ async function init() {
   wireTabs(); wireTags(); wirePeople();
   $("save").addEventListener("click", save);
   $("media-allow").addEventListener("click", allowSite);
+  $("hide-small").addEventListener("change", (e) => { state.hideSmall = e.target.checked; buildGrid(); render(); });
   $("done-open").addEventListener("click", () => { ext.tabs.create({ url: state.saved?.id ? state.api.itemUrl(state.saved.id) : state.api.base }); });
   $("done-again").addEventListener("click", () => { if (state.draft) window.close(); else location.reload(); });
   renderTags(); renderPeople(); render();
@@ -91,12 +92,40 @@ async function openDraft(id) {
   if (d.kind === "text") $("text-body").value = d.text;
 }
 
+const SMALL = 150;                                           // pictures with a side shorter than this (px) are hidden by "Hide small pictures"
+const KIND_LABEL = { image: () => t("filterImages"), video: () => t("filterVideos"), audio: () => t("filterSounds") };
+
+function visible(m) {
+  if (state.filter !== "all" && m.kind !== state.filter) return false;
+  return !(state.hideSmall && m.kind === "image" && m.w && m.h && Math.min(m.w, m.h) < SMALL);
+}
+
+function buildFilters() {
+  const counts = { image: 0, video: 0, audio: 0 };
+  for (const m of state.media) counts[m.kind] = (counts[m.kind] ?? 0) + 1;
+  const kinds = Object.keys(counts).filter((k) => counts[k] > 0);
+  $("media-filters").hidden = state.media.length < 2 || !!state.draft;
+  const row = $("filter-kinds");
+  row.replaceChildren();
+  for (const [key, label, n] of [["all", t("filterAll"), state.media.length], ...kinds.map((k) => [k, KIND_LABEL[k](), counts[k]])]) {
+    if (key !== "all" && kinds.length < 2) continue;         // one kind only: nothing to choose between
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "pill"; b.setAttribute("aria-pressed", String(state.filter === key));
+    b.append(label); const c = document.createElement("small"); c.textContent = String(n); b.append(c);
+    b.addEventListener("click", () => { state.filter = key; buildFilters(); buildGrid(); render(); });
+    row.append(b);
+  }
+}
+
 function buildGrid() {
   const grid = $("media-grid");
   grid.replaceChildren();
+  let shown = 0;
   state.media.forEach((m, i) => {
+    if (!visible(m)) return;
+    shown++;
     const b = document.createElement("button");
-    b.className = "tile"; b.type = "button"; b.setAttribute("aria-pressed", "false"); b.title = m.alt || m.url;
+    b.className = "tile"; b.type = "button"; b.dataset.i = String(i); b.setAttribute("aria-pressed", String(i === state.picked)); b.title = m.alt || m.url;
     if (m.kind === "image" || m.poster) { const img = document.createElement("img"); img.src = m.kind === "image" ? m.url : m.poster; img.alt = ""; img.loading = "lazy"; img.referrerPolicy = "no-referrer"; b.append(img); }
     else { const big = document.createElement("span"); big.className = "bigicon"; big.append(icon(m.kind)); b.append(big); }
     const kind = document.createElement("span"); kind.className = "kind"; kind.append(icon(m.kind), m.w && m.h ? `${m.w}×${m.h}` : t("kind" + m.kind[0].toUpperCase() + m.kind.slice(1)));
@@ -105,6 +134,7 @@ function buildGrid() {
     b.addEventListener("click", () => { state.picked = state.picked === i ? -1 : i; render(); });
     grid.append(b);
   });
+  state.shown = shown;
 }
 
 // ---------------------------------------------------------------- tabs and visibility
@@ -130,12 +160,13 @@ function render() {
   $("form").hidden = $("foot").hidden = !(mode !== "shot" || draft);
   $("save").disabled = !ready;
   $("save-text").textContent = t(({ link: "saveLink", media: "saveToDrollery", text: "saveText", shot: "saveToDrollery" })[mode] ?? "saveToDrollery");
-  document.querySelectorAll(".tile").forEach((t, i) => t.setAttribute("aria-pressed", String(i === state.picked)));
+  document.querySelectorAll(".tile").forEach((tile) => tile.setAttribute("aria-pressed", String(Number(tile.dataset.i) === state.picked)));
   const blocked = Boolean(state.scanError) && state.media.length === 0 && !draft;
   $("media-empty").hidden = state.media.length > 0 || !!draft || blocked;
   $("media-blocked").hidden = !blocked;
   $("media-blocked-text").textContent = blocked ? t("mediaBlocked", state.scanError) : "";
   $("media-grid").hidden = state.media.length === 0;
+  $("media-none").hidden = !(state.media.length > 0 && state.shown === 0);
 }
 document.addEventListener("input", (e) => { if (e.target.id === "text-body") render(); });
 

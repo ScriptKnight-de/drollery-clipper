@@ -367,5 +367,26 @@
   },
   "scanNoAnswer": {
     "message": "the browser gave no answer"
+  },
+  "filterAll": {
+    "message": "All"
+  },
+  "filterImages": {
+    "message": "Pictures"
+  },
+  "filterVideos": {
+    "message": "Videos"
+  },
+  "filterSounds": {
+    "message": "Sounds"
+  },
+  "hideSmall": {
+    "message": "Hide small pictures"
+  },
+  "filterNone": {
+    "message": "Nothing matches. Choose All or turn off “Hide small pictures”."
+  },
+  "filterLabel": {
+    "message": "Show"
   }
 }

@@ -34,7 +34,7 @@ test("every message the code asks for exists, and no message is left unused", ()
   const used = keysUsed();
   for (const key of used) assert.ok(en[key], `missing message ${key}`);
   // keys that are put together or picked from a table in code: "kind" + Image/Video/Audio, and the label of the save button
-  const built = new Set(["kindImage", "kindVideo", "kindAudio", "saveLink", "saveText"]);
+  const built = new Set(["kindImage", "kindVideo", "kindAudio", "filterVideos", "filterSounds", "saveLink", "saveText"]);
   for (const key of Object.keys(en)) assert.ok(used.has(key) || built.has(key), `unused message ${key}`);
 });
 
@@ -48,7 +48,7 @@ test("a message has the same placeholders in both languages", () => {
 
 test("the German messages are German, not copies (apart from names and words both languages share)", () => {
   const same = Object.keys(en).filter((k) => en[k].message === de[k].message);
-  const shared = new Set(["extName", "extShort", "tabLink", "tabShot", "tabText", "fieldTags", "descPlaceholder", "kindVideo", "kindAudio", "regionKey"]);
+  const shared = new Set(["extName", "extShort", "tabLink", "tabShot", "tabText", "fieldTags", "descPlaceholder", "kindVideo", "kindAudio", "filterVideos", "filterSounds", "regionKey"]);
   for (const key of same) assert.ok(shared.has(key), `${key} is not translated`);
   assert.ok(same.length < 15);
 });
