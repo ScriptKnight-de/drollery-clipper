@@ -342,6 +342,14 @@
   "errNothing": {
     "message": "Nothing to send"
   },
+  "errDetails": {
+    "message": "The file is saved, but its details are not. Save it again to add them. ($ERROR$)",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
+  },
   "sourceLabel": {
     "message": "Source"
   },

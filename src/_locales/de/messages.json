@@ -342,6 +342,14 @@
   "errNothing": {
     "message": "Nichts zu senden"
   },
+  "errDetails": {
+    "message": "Die Datei ist gespeichert, ihre Angaben noch nicht. Speichere sie noch einmal, um sie zu ergänzen. ($ERROR$)",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
+  },
   "sourceLabel": {
     "message": "Quelle"
   },
