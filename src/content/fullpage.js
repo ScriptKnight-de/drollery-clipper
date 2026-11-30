@@ -10,7 +10,14 @@ export function preparePage() {
     if (!changed.some((c) => c.el === el && c.name === name)) changed.push({ el, name, value: el.style.getPropertyValue(name), priority: el.style.getPropertyPriority(name) });
     el.style.setProperty(name, value, "important");
   };
-  const state = { changed, x: scrollX, y: scrollY, fixed: new Map() };
+  const state = { changed, x: scrollX, y: scrollY, fixed: new Map(), stopped: false };
+  // Esc stops the capture; the page does not get this key press, so that it does not also close something there
+  state.onKey = (e) => {
+    if (e.key !== "Escape") return;
+    state.stopped = true;
+    e.preventDefault(); e.stopImmediatePropagation();
+  };
+  addEventListener("keydown", state.onKey, true);
   globalThis.__drolleryFull = state;
   for (const el of [document.documentElement, document.body].filter(Boolean)) {
     set(el, "scroll-behavior", "auto"); set(el, "scroll-snap-type", "none"); set(el, "scrollbar-width", "none");
@@ -20,6 +27,11 @@ export function preparePage() {
 
 export function scrollPage(y) {
   scrollTo({ top: y, left: globalThis.__drolleryFull?.x ?? 0, behavior: "instant" });
+}
+
+/** True once Esc was pressed. */
+export function wasStopped() {
+  return Boolean(globalThis.__drolleryFull?.stopped);
 }
 
 /**
@@ -56,6 +68,7 @@ export function settlePage(first, last) {
 export function restorePage() {
   const state = globalThis.__drolleryFull;
   if (!state) return;
+  removeEventListener("keydown", state.onKey, true);
   scrollTo({ top: state.y, left: state.x, behavior: "instant" });          // first: smooth scrolling is still switched off here
   for (const { el, name, value, priority } of state.changed.reverse()) el.style.setProperty(name, value, priority);
   delete globalThis.__drolleryFull;

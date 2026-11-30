@@ -100,11 +100,13 @@ let capturing = false;          // one full page at a time (the script stays ali
 async function fullPage(tabId) {
   if (capturing) throw new Error(t("shotBusy"));
   capturing = true;
-  const mark = (text) => ext.action.setBadgeText({ text, tabId });
+  const mark = (text) => paint(tabId, text, null, `Drollery: ${t("shotBusy")}`);
   try {
     const tab = await ext.tabs.get(tabId);
-    const { dataUrl, cut, still } = await captureFullPage(ext, tabId, { progress: (part) => mark(`${Math.round(part * 100)}%`) });
-    mark("");
+    mark("0%");
+    const { dataUrl, cut, still, stopped } = await captureFullPage(ext, tabId, { progress: (part) => mark(`${Math.round(part * 100)}%`) });
+    rest(tabId);
+    if (stopped) return;
     await openDraft({ kind: "image", dataUrl, pageUrl: tab.url, pageTitle: tab.title, full: true, cut, still });
   } catch (e) {
     badge(tabId, "!", "#c43d33", e.message || t("shotFailed"));

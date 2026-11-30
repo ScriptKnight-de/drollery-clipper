@@ -97,6 +97,7 @@ async function openDraft(id) {
   if (d.kind === "text") $("text-body").value = d.text;
 }
 
+const READ_HINT = 1500;
 const SMALL = 150;                                           // pictures with a side shorter than this (px) are hidden by "Hide small pictures"
 const KIND_LABEL = { image: () => t("filterImages"), video: () => t("filterVideos"), audio: () => t("filterSounds") };
 
@@ -154,7 +155,10 @@ async function shot(type) {
   $("shot-error").hidden = true;
   const buttons = document.querySelectorAll(".shot"), busy = (on) => { for (const b of buttons) b.disabled = on; $("shot-busy").textContent = on && type === "shot-full" ? t("shotBusy") : ""; };
   busy(true);
-  const res = await ext.runtime.sendMessage({ type, tabId: state.tab.id }).catch((e) => ({ ok: false, error: e.message }));
+  const answer = ext.runtime.sendMessage({ type, tabId: state.tab.id }).catch((e) => ({ ok: false, error: e.message }));
+  // A full page takes a while, and Esc on the page stops it: close after the hint could be read, so that the keys go to the page.
+  // A failure that comes at once is still shown here; a later one shows on the toolbar button.
+  const res = await (type === "shot-full" ? Promise.race([answer, new Promise((r) => setTimeout(r, READ_HINT))]) : answer);
   busy(false);
   if (res?.ok === false) { $("shot-error").textContent = res.error || t("shotFailed"); $("shot-error").hidden = false; return; }
   window.close();

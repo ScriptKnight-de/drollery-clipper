@@ -37,7 +37,8 @@ What to enter when publishing to the stores: [docs/store-listing.md](docs/store-
 ### Full-page screenshots
 
 The page is scrolled a screen at a time and the pictures are joined; afterwards it is put back where it was. Keep the tab in front
-while it works (the toolbar button shows how far it is; switching tabs stops it). Bars that stay on screen appear once, at the top or
+while it works (the toolbar button shows how far it is; switching tabs stops it). The popup closes after a moment; press **Esc** on
+the page to stop without a picture. Bars that stay on screen appear once, at the top or
 at the end. Some limits:
 
 - The picture is as long as the page was at the start, so a page that keeps loading more does not go on for ever.
