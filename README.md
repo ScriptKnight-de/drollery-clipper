@@ -18,7 +18,8 @@ type. Everything is sent straight to your own server with an API key; there is n
 
 1. In Drollery open **Settings › API keys** and make a key for this browser.
 2. Install the extension (below), open its **options** and enter the address of your Drollery and the key. The browser asks once
-   for permission to talk to that address.
+   for permission to talk to that address. An address without `https://` is taken as `http://`; the options warn when that would send
+   the key unencrypted to a server that is not clearly in your own network.
 3. Click the toolbar button on a page, or right-click an image, video, sound, link, selected text or the page and choose
    **Drollery › Save to Drollery** (saves at once, with your default tags) or **Clip with details…**.
 

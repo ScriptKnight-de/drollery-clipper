@@ -17,7 +17,8 @@
   <form id="form" class="card" autocomplete="off" novalidate>
     <h2 data-i18n="connection">Connection</h2>
     <div class="field"><label for="server" data-i18n="serverLabel">Address of your Drollery</label>
-      <input class="input" id="server" type="url" inputmode="url" placeholder="https://drollery.example.org" spellcheck="false"></div>
+      <input class="input" id="server" type="url" inputmode="url" placeholder="https://drollery.example.org" spellcheck="false" aria-describedby="server-warning">
+      <div id="server-warning" role="status"></div></div>
     <div class="field"><label for="key" data-i18n="keyLabel">API key</label>
       <div class="row"><input class="input" id="key" type="password" placeholder="drl_…" spellcheck="false" autocomplete="off">
         <button class="btn" type="button" id="show-key" aria-pressed="false" data-i18n="show">Show</button></div>

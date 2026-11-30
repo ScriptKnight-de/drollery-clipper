@@ -14,6 +14,26 @@ export function normalizeServer(input) {
   return { ok: true, url: u.origin + path, origin: u.origin };
 }
 
+/** True for a name or address that only means something inside your own network (or on this computer). `host` as URL.hostname gives it. */
+export function isLocalHost(host) {
+  const h = String(host).toLowerCase().replace(/\.$/, "");
+  if (h.startsWith("[")) return /^\[(::1\]$|f[cd][0-9a-f]{2}:|fe[89ab][0-9a-f]:)/.test(h);          // loopback, unique local, link local
+  const ip = /^(\d+)\.(\d+)\.\d+\.\d+$/.exec(h);
+  if (ip) {
+    const a = Number(ip[1]), b = Number(ip[2]);
+    return a === 10 || a === 127 || (a === 192 && b === 168) || (a === 172 && b >= 16 && b <= 31) || (a === 169 && b === 254) || (a === 100 && b >= 64 && b <= 127);          // the last: shared space, which Tailscale uses
+  }
+  return !h.includes(".") || /\.(localhost|local|lan|internal|home\.arpa|fritz\.box)$/.test(h);
+}
+
+/** True when the key would travel unencrypted to a server that is not clearly in your own network. */
+export function sendsKeyInClear(input) {
+  const server = normalizeServer(input);
+  if (!server.ok) return false;
+  const u = new URL(server.url);
+  return u.protocol === "http:" && !isLocalHost(u.hostname);
+}
+
 /** Tags the way Drollery writes them: no #, lower case, no repeats. Commas, spaces and line breaks separate them. */
 export function parseTags(text) {
   const out = [];
