@@ -34,21 +34,43 @@ ext.contextMenus.onClicked.addListener(async (info, tab) => {
 
 async function quickSave(s, draft, tabId) {
   const api = new Drollery(s.server, s.key);
+  startWork(tabId);                                                     // at once: a big file can take minutes
   try {
     const r = await sendClip(api, draft, { tags: settings.defaultTagList(s) }, { includeSource: s.includeSource, unfinished: createUnfinished(ext.storage.local) });
+    endWork(tabId);
     badge(tabId, "✓", "#1fa463", r.status === "duplicate" ? t("badgeDuplicate") : r.status === "queued" ? t("badgeQueued") : t("badgeSaved"));
   } catch (e) {
+    endWork(tabId);
     badge(tabId, "!", "#c43d33", e.message || t("badgeFailed"));
   }
 }
 
-function badge(tabId, text, color, title) {
+// The toolbar button, per tab: "working" while one-click saves run, a result for a few seconds, then "working" again or nothing.
+const working = new Map(), fading = new Map();          // tab -> saves still running, tab -> the timer that takes a result away
+
+function startWork(tabId) { working.set(tabId, (working.get(tabId) ?? 0) + 1); rest(tabId); }
+function endWork(tabId) { const n = working.get(tabId) - 1; if (n > 0) working.set(tabId, n); else working.delete(tabId); }
+
+function paint(tabId, text, color, title) {
   const area = ext.action;
   const target = tabId != null ? { tabId } : {};
-  area.setBadgeBackgroundColor({ color, ...target });
+  if (color) area.setBadgeBackgroundColor({ color, ...target });
   area.setBadgeText({ text, ...target });
-  area.setTitle({ title: `Drollery: ${title}`, ...target });
-  setTimeout(() => { area.setBadgeText({ text: "", ...target }); area.setTitle({ title: t("actionTitle"), ...target }); }, 5000);
+  area.setTitle({ title, ...target });
+}
+
+/** What the button shows when there is no result to show. */
+function rest(tabId) {
+  clearTimeout(fading.get(tabId));
+  fading.delete(tabId);
+  if (working.has(tabId)) paint(tabId, "…", "#5c5c61", `Drollery: ${t("badgeSaving")}`);
+  else paint(tabId, "", null, t("actionTitle"));
+}
+
+function badge(tabId, text, color, title) {
+  clearTimeout(fading.get(tabId));
+  paint(tabId, text, color, `Drollery: ${title}`);
+  fading.set(tabId, setTimeout(() => rest(tabId), 5000));
 }
 
 // ---- drafts: a clip that is being prepared in a window of its own (the toolbar popup closes whenever the page is clicked) ----
