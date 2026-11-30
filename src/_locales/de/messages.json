@@ -324,6 +324,12 @@
   "needConsent": {
     "message": "Bitte lies, was gesendet wird, und setze den Haken"
   },
+  "privacyLink": {
+    "message": "Datenschutzerklärung"
+  },
+  "imprintLink": {
+    "message": "Impressum"
+  },
   "needPermission": {
     "message": "Der Browser braucht deine Erlaubnis, mit dieser Adresse zu sprechen"
   },

@@ -17,9 +17,10 @@ type. Everything is sent straight to your own server with an API key; there is n
 ## Use
 
 1. In Drollery open **Settings › API keys** and make a key for this browser.
-2. Install the extension (below), open its **options** and enter the address of your Drollery and the key. The browser asks once
-   for permission to talk to that address. An address without `https://` is taken as `http://`; the options warn when that would send
-   the key unencrypted to a server that is not clearly in your own network.
+2. Install the extension (below), open its **options** and enter the address of your Drollery and the key. Read what is sent, tick
+   your agreement and save; nothing is sent without it. The browser asks once for permission to talk to that address. The server must
+   use `https://`; plain `http://` works only for an address clearly in your own network. An address typed without either gets
+   `https://`, or `http://` when it is local.
 3. Click the toolbar button on a page, or right-click an image, video, sound, link, selected text or the page and choose
    **Drollery › Save to Drollery** (saves at once, with your default tags) or **Clip with details…**.
 
@@ -28,12 +29,10 @@ of its API from the release after that (see `docs/api.md` in Drollery).
 
 ### Privacy
 
-The extension runs nothing on a page until you click it (the `activeTab` permission), has no tracking and talks only to the Drollery
-address you give it. The key is stored in the browser's extension storage. The option *Let the browser download files itself* asks
-for access to all sites so that images behind a login can be fetched with your cookies; leave it off and Drollery downloads from
-the address instead. The permissions: `activeTab` and `scripting` (read the page you clicked on and take the screenshot),
-`contextMenus` (the right-click menu), `storage` (your settings), `unlimitedStorage` (a big screenshot waits there for a moment
-while its window opens).
+**The developer collects no data:** what you clip goes to your own Drollery and nowhere else of the developer's. There is no
+tracking. The extension reads a page only when you use it there (`activeTab`). Details, including what other websites see and what is
+kept in the browser: [privacy policy](PRIVACY.md) (English and German). [Impressum](https://mein.online-impressum.de/scriptknight).
+What to enter when publishing to the stores: [docs/store-listing.md](docs/store-listing.md).
 
 ### Full-page screenshots
 
@@ -67,7 +66,7 @@ The build leaves these in `dist/`:
 - **Chrome, Edge, Brave:** open `chrome://extensions`, switch on *Developer mode* and drag the `.crx` onto the page (or choose *Load
   unpacked* and pick `dist/chrome`). Chrome on Windows and macOS only installs a `.crx` that comes from the Web Store (or one a
   policy allows); there, use *Load unpacked*, or upload the `.zip` to the Web Store.
-- **Firefox:** the `.xpi` is not signed, and Firefox only runs signed add-ons permanently (Firefox Developer Edition, Nightly and ESR
+- **Firefox** (140 or newer, desktop): the `.xpi` is not signed, and Firefox only runs signed add-ons permanently (Firefox Developer Edition, Nightly and ESR
   can switch the check off in `about:config`: `xpinstall.signatures.required`). For a permanent install in the normal Firefox, have
   Mozilla sign the `.xpi` (a free *unlisted* add-on at addons.mozilla.org), then open the signed file in Firefox. To try it first:
   `about:debugging#/runtime/this-firefox`, *Load Temporary Add-on*, and pick `dist/firefox/manifest.json`.
