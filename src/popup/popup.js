@@ -6,6 +6,7 @@ import { addTag, hostOf } from "../lib/clip.js";
 import { t, translatePage } from "../lib/i18n.js";
 import { createUnfinished } from "../lib/unfinished.js";
 import { latestOnly } from "../lib/suggest.js";
+import { wireTabKeys, markSelected } from "../lib/tabs.js";
 import { scanPage } from "../content/scan.js";
 
 const $ = (id) => document.getElementById(id);
@@ -86,6 +87,8 @@ async function openDraft(id) {
   const d = state.draft;
   state.page = { url: d.pageUrl ?? d.url ?? "", title: d.pageTitle ?? "" };
   $("tabs").hidden = true;
+  // without the row of tabs these are plain parts of the window, not tab panels
+  for (const panel of document.querySelectorAll(".panel")) for (const name of ["role", "aria-labelledby", "tabindex"]) panel.removeAttribute(name);
   state.mode = d.kind === "image" ? "shot" : d.kind;
   if (d.kind === "image") { $("preview-img").src = d.dataUrl; $("preview").hidden = false; }
   if (d.full && !d.still) { $("preview").classList.add("tall"); $("preview").tabIndex = 0; }          // focusable, so that the keyboard can scroll it
@@ -145,7 +148,10 @@ function buildGrid() {
 
 // ---------------------------------------------------------------- tabs and visibility
 function wireTabs() {
-  for (const tab of document.querySelectorAll(".tab")) tab.addEventListener("click", () => { state.mode = tab.dataset.mode; render(); });
+  const tabs = [...document.querySelectorAll(".tab")];
+  const select = (tab) => { state.mode = tab.dataset.mode; render(); };
+  for (const tab of tabs) tab.addEventListener("click", () => select(tab));
+  wireTabKeys($("tabs"), tabs, select);
   $("shot-visible").addEventListener("click", () => shot("shot-visible"));
   $("shot-region").addEventListener("click", () => shot("shot-region"));
   $("shot-full").addEventListener("click", () => shot("shot-full"));
@@ -166,7 +172,8 @@ async function shot(type) {
 
 function render() {
   const mode = state.mode, draft = state.draft;
-  for (const tab of document.querySelectorAll(".tab")) tab.setAttribute("aria-selected", String(tab.dataset.mode === mode));
+  const tabs = [...document.querySelectorAll(".tab")];
+  markSelected(tabs, tabs.find((tab) => tab.dataset.mode === mode));
   for (const name of ["media", "link", "shot", "text"]) $(`panel-${name}`).hidden = draft ? !(name === mode && name !== "shot") : name !== mode;
   if (draft && draft.kind === "media" && draft.mediaKind === "image") $("panel-link").hidden = true;
   const ready = mode === "shot" ? Boolean(draft) : mode === "media" ? state.picks.size > 0 : mode === "text" ? Boolean($("text-body").value.trim()) : true;
@@ -185,6 +192,8 @@ function render() {
   $("media-blocked-text").textContent = blocked ? t("mediaBlocked", state.scanError) : "";
   $("media-grid").hidden = state.media.length === 0;
   $("media-none").hidden = !(state.media.length > 0 && state.shown === 0);
+  // a panel with nothing in it to focus has to take the focus itself, so that the keyboard gets to its text
+  if (!draft) { if (!state.media.length && !blocked) $("panel-media").tabIndex = 0; else $("panel-media").removeAttribute("tabindex"); }
 }
 document.addEventListener("input", (e) => { if (e.target.id === "text-body") render(); });
 
