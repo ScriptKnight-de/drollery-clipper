@@ -1,7 +1,7 @@
 import { ext } from "./ext.js";
 import { normalizeServer, parseTags } from "./clip.js";
 
-export const DEFAULTS = { server: "", key: "", includeSource: true, defaultTags: "", openAfter: false };
+export const DEFAULTS = { server: "", key: "", includeSource: true, defaultTags: "" };
 
 export async function load() {
   const stored = await ext.storage.local.get("settings");
