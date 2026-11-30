@@ -5,7 +5,7 @@ A browser extension for **Chrome** (and other Chromium browsers) and **Firefox**
 
 - **Images, GIFs, video and sound** from the page: pick one of the thumbnails the extension finds.
 - **A link**: Drollery downloads the video, image or gallery behind the page address itself.
-- **A screenshot**: the visible part of the page or an area you drag.
+- **A screenshot**: the visible part of the page, an area you drag, or the full page from top to bottom (a scrollshot).
 - **Selected text**: saved as a card picture, with the full text and its source in the description.
 
 It speaks **English and German** (one package: the browser's own language decides) and takes its colours from the browser's light or
@@ -34,6 +34,18 @@ for access to all sites so that images behind a login can be fetched with your c
 the address instead. The permissions: `activeTab` and `scripting` (read the page you clicked on and take the screenshot),
 `contextMenus` (the right-click menu), `storage` (your settings), `unlimitedStorage` (a big screenshot waits there for a moment
 while its window opens).
+
+### Full-page screenshots
+
+The page is scrolled a screen at a time and the pictures are joined; afterwards it is put back where it was. Keep the tab in front
+while it works (the toolbar button shows how far it is; switching tabs stops it). Bars that stay on screen appear once, at the top or
+at the end. Some limits:
+
+- The picture is as long as the page was at the start, so a page that keeps loading more does not go on for ever.
+- It is at most 20,000 pixels tall and 60 million pixels in all (a sharp or wide screen reaches that sooner); the window says when a
+  page was cut.
+- It scrolls the page itself, not a scrolling box inside it (as in many web apps); there you get the visible part, and the window says so.
+- Sideways it takes what fits on the screen.
 
 ## Install
 
@@ -74,8 +86,9 @@ src/background.js      menus, one-click saving, the screenshot steps that go on 
 src/_locales/          the words, English and German (messages.json); lib/i18n.js reads them, pages mark their texts with data-i18n
 src/popup/             the toolbar popup (also opened as a window for screenshots and "Clip with details")
 src/options/           connection and clipping settings
-src/content/           scan.js (a function the popup injects) reads the page when the popup opens, region.js is the drag overlay
-src/lib/               api (Drollery's HTTP API), send (one clip), unfinished (uploads still waiting for their details), suggest (searching while you type), clip (pure helpers), textcard (text as a picture), settings
+src/content/           scan.js (a function the popup injects) reads the page when the popup opens, region.js is the drag overlay,
+                       fullpage.js scrolls and tidies the page for a full-page screenshot
+src/lib/               api (Drollery's HTTP API), send (one clip), unfinished (uploads still waiting for their details), suggest (searching while you type), clip (pure helpers), textcard (text as a picture), fullshot (the full-page screenshot), settings
 ```
 
 `tests/` holds the unit tests (`node --test`): the helpers, how a clip is sent (with a fake Drollery), that an area screenshot outlives a restart of the background script, that both builds (made in a temporary folder, `dist/` is left alone) are

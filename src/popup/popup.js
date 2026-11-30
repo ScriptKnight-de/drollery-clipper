@@ -88,6 +88,9 @@ async function openDraft(id) {
   $("tabs").hidden = true;
   state.mode = d.kind === "image" ? "shot" : d.kind;
   if (d.kind === "image") { $("preview-img").src = d.dataUrl; $("preview").hidden = false; }
+  if (d.full && !d.still) { $("preview").classList.add("tall"); $("preview").tabIndex = 0; }          // focusable, so that the keyboard can scroll it
+  const note = d.cut ? t("shotCut") : d.still ? t("shotStill") : "";
+  $("preview-note").textContent = note; $("preview-note").hidden = !note;
   if (d.kind === "media" && d.mediaKind === "image") { $("preview-img").src = d.url; $("preview").hidden = false; }
   if (d.kind === "media" && d.mediaKind !== "image") { $("preview-img").removeAttribute("src"); $("link-title").textContent = hostOf(d.url); $("link-url").textContent = d.url; state.mode = "link"; }
   if (d.kind === "link") { $("link-title").textContent = d.pageTitle || hostOf(d.url); $("link-url").textContent = d.url; }
@@ -144,11 +147,15 @@ function wireTabs() {
   for (const tab of document.querySelectorAll(".tab")) tab.addEventListener("click", () => { state.mode = tab.dataset.mode; render(); });
   $("shot-visible").addEventListener("click", () => shot("shot-visible"));
   $("shot-region").addEventListener("click", () => shot("shot-region"));
+  $("shot-full").addEventListener("click", () => shot("shot-full"));
 }
 
 async function shot(type) {
   $("shot-error").hidden = true;
+  const buttons = document.querySelectorAll(".shot"), busy = (on) => { for (const b of buttons) b.disabled = on; $("shot-busy").textContent = on && type === "shot-full" ? t("shotBusy") : ""; };
+  busy(true);
   const res = await ext.runtime.sendMessage({ type, tabId: state.tab.id }).catch((e) => ({ ok: false, error: e.message }));
+  busy(false);
   if (res?.ok === false) { $("shot-error").textContent = res.error || t("shotFailed"); $("shot-error").hidden = false; return; }
   window.close();
 }

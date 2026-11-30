@@ -6,6 +6,7 @@ import { sendClip } from "./lib/send.js";
 import { draftFromMenu } from "./lib/clip.js";
 import { t } from "./lib/i18n.js";
 import { createUnfinished } from "./lib/unfinished.js";
+import { captureFullPage, toDataUrl } from "./lib/fullshot.js";
 
 const MENU_NOW = "drollery-now", MENU_MORE = "drollery-more", MENU_ROOT = "drollery";
 const ALL = ["page", "image", "video", "audio", "link", "selection"];
@@ -64,7 +65,25 @@ async function crop(dataUrl, rect, dpr) {
   const canvas = new OffscreenCanvas(sw, sh);
   canvas.getContext("2d").drawImage(bitmap, sx, sy, sw, sh, 0, 0, sw, sh);
   const blob = await canvas.convertToBlob({ type: "image/png" });
-  return new Promise((resolve) => { const r = new FileReader(); r.onload = () => resolve(r.result); r.readAsDataURL(blob); });
+  return toDataUrl(blob);
+}
+
+let capturing = false;          // one full page at a time (the script stays alive while it works, so a variable is enough)
+
+/** The popup may be gone before this is done (a click on the page closes it), so progress and failure show on the toolbar button. */
+async function fullPage(tabId) {
+  if (capturing) throw new Error(t("shotBusy"));
+  capturing = true;
+  const mark = (text) => ext.action.setBadgeText({ text, tabId });
+  try {
+    const tab = await ext.tabs.get(tabId);
+    const { dataUrl, cut, still } = await captureFullPage(ext, tabId, { progress: (part) => mark(`${Math.round(part * 100)}%`) });
+    mark("");
+    await openDraft({ kind: "image", dataUrl, pageUrl: tab.url, pageTitle: tab.title, full: true, cut, still });
+  } catch (e) {
+    badge(tabId, "!", "#c43d33", e.message || t("shotFailed"));
+    throw e;
+  } finally { capturing = false; }
 }
 
 // The tab an area is being selected on. Not kept in a variable: the browser may stop an idle background script while the person is
@@ -77,6 +96,8 @@ ext.runtime.onMessage.addListener((msg, sender, respond) => {
       const tab = await ext.tabs.get(msg.tabId);
       const dataUrl = await takeVisible(tab.windowId);
       await openDraft({ kind: "image", dataUrl, pageUrl: tab.url, pageTitle: tab.title });
+    } else if (msg.type === "shot-full") {
+      await fullPage(msg.tabId);
     } else if (msg.type === "shot-region") {
       const tab = await ext.tabs.get(msg.tabId);
       await ext.storage.session.set({ [REGION]: { id: tab.id, windowId: tab.windowId, url: tab.url, title: tab.title } });

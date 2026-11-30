@@ -80,6 +80,27 @@
   "shotHelp": {
     "message": "The picture opens in a window of its own, where you can add title and tags before saving."
   },
+  "shotFull": {
+    "message": "Full page"
+  },
+  "shotFullHint": {
+    "message": "From top to bottom"
+  },
+  "shotBusy": {
+    "message": "Taking the whole page… Keep this tab in front."
+  },
+  "shotTabChanged": {
+    "message": "Stopped: the tab was no longer in front"
+  },
+  "shotPageChanged": {
+    "message": "Stopped: the page changed while it was being captured"
+  },
+  "shotCut": {
+    "message": "The page is too long for one picture: only its upper part is in it."
+  },
+  "shotStill": {
+    "message": "This page does not scroll as a whole, so the picture shows what was visible."
+  },
   "shotFailed": {
     "message": "The picture could not be taken"
   },
