@@ -72,9 +72,9 @@ The build leaves these in `dist/`:
   Mozilla sign the `.xpi` (a free *unlisted* add-on at addons.mozilla.org), then open the signed file in Firefox. To try it first:
   `about:debugging#/runtime/this-firefox`, *Load Temporary Add-on*, and pick `dist/firefox/manifest.json`.
 
-**The signing key.** The `.crx` is signed with an RSA key that `npm run build` makes once, in
-`~/.chrome-extension-keys/drollery-clipper/key.pem` (set `CLIPPER_CRX_KEY` to use another place). It never goes into the repository. The
-key decides the extension's id, which is printed at the end of the build: keep the file, or the next build is a different extension.
+**The signing key.** The `.crx` is signed with an RSA key that `npm run build` makes once, outside the repository (set
+`CLIPPER_CRX_KEY` to choose the file). The key decides the extension's id, which is printed at the end of the build: keep the file, or
+the next build is a different extension.
 
 ## How it is built
 
@@ -97,22 +97,14 @@ every text on a page is translated. To add a language, copy `src/_locales/en` to
 
 ## Releasing
 
-Releases are made by hand on the machine that holds the signing key; there is no CI. In this folder, with `X.Y.Z` the new version:
+Releases are made by hand; there is no CI. With `X.Y.Z` the new version:
 
-1. **Version.** Put `X.Y.Z` in `package.json` and in `src/manifest.json` (a test fails when they differ).
-2. **Test and build.** `npm test && npm run build`. The three files of this version are now in `dist/`
-   (`drollery-clipper-chrome-X.Y.Z.crx`, `.zip` and `drollery-clipper-firefox-X.Y.Z.xpi`), and the build prints the extension id.
-   It must be the id of the earlier releases (`bhapddhcegiilpjdhodhflelnjhemejd` for 0.2.0); another id means the wrong key was used.
-3. **Commit, tag, push.**
-   ```sh
-   git add -A && git commit -m "chore: release X.Y.Z"
-   git tag -a vX.Y.Z -m "Drollery Clipper X.Y.Z"
-   git push origin main vX.Y.Z
-   ```
-4. **Publish** the three files with the release.
+1. Put `X.Y.Z` in `package.json` and in `src/manifest.json` (a test fails when they differ).
+2. `npm test && npm run build`. The three files of this version are now in `dist/`. The build prints the extension id: it must be the
+   same as in earlier releases, another id means another signing key was used.
+3. Commit, tag the commit `vX.Y.Z` and publish the three files with the release.
 
-**The signing key** is `~/.chrome-extension-keys/drollery-clipper/key.pem`, made by the first build and kept outside the repository. Back
-it up: it decides the extension's id, and a different key makes every later `.crx` a different extension. `CLIPPER_CRX_KEY` points the
-build at another key file.
+**The signing key** decides the extension's id. Back it up and never commit it: a different key makes every later `.crx` a different
+extension. `CLIPPER_CRX_KEY` points the build at the key file to use.
 
 MIT licensed, see [LICENSE](LICENSE).
