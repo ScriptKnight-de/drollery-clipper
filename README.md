@@ -77,7 +77,7 @@ src/content/           scan.js (a function the popup injects) reads the page whe
 src/lib/               api (Drollery's HTTP API), send (one clip), clip (pure helpers), textcard (text as a picture), settings
 ```
 
-`tests/` holds the unit tests (`node --test`): the helpers, how a clip is sent (with a fake Drollery), that both builds are
+`tests/` holds the unit tests (`node --test`): the helpers, how a clip is sent (with a fake Drollery), that both builds (made in a temporary folder, `dist/` is left alone) are
 complete and need nothing from outside, that the `.crx` is signed correctly, and that English and German have the same messages and
 every text on a page is translated. To add a language, copy `src/_locales/en` to a new folder named with its code and translate it. The icon is the same fixed pixel jester as Drollery's favicon (it does not follow the highlight colour). The files in `src/icons/` are made by Drollery's `scripts/make_icons.py --also <this folder>/src/icons`.
 
