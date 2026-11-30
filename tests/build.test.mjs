@@ -22,7 +22,11 @@ test("the two manifests differ only where the browsers differ", () => {
   assert.equal(c.manifest_version, 3); assert.equal(f.manifest_version, 3);
   assert.equal(c.background.service_worker, "background.js"); assert.equal(c.background.scripts, undefined);
   assert.deepEqual(f.background.scripts, ["background.js"]); assert.equal(f.background.service_worker, undefined);
-  assert.ok(f.browser_specific_settings.gecko.id.includes("@")); assert.equal(c.browser_specific_settings, undefined);
+  const gecko = f.browser_specific_settings.gecko;
+  assert.equal(gecko.id, "drollery-clipper@scriptknight.de");                          // permanent: another ID is another add-on
+  assert.ok(parseInt(gecko.strict_min_version, 10) >= 140);                            // older ones would not ask for data consent
+  assert.deepEqual([...gecko.data_collection_permissions.required].sort(), ["authenticationInfo", "browsingActivity", "websiteContent"]);
+  assert.equal(c.browser_specific_settings, undefined);
   const strip = ({ background, browser_specific_settings, minimum_chrome_version, ...rest }) => rest;
   assert.deepEqual(strip(c), strip(f));
 });
