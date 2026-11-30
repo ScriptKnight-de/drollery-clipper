@@ -26,6 +26,9 @@
   "badgeQueued": {
     "message": "Sent. Drollery is downloading it"
   },
+  "badgeSaving": {
+    "message": "Saving…"
+  },
   "badgeSaved": {
     "message": "Saved to Drollery"
   },

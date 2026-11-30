@@ -66,3 +66,27 @@ test("a browser start and an update remove clips left behind and expired uploads
     assert.deepEqual(Object.keys(local.unfinished), ["fresh"]);
   }
 });
+
+test("a one-click save shows at once that it is working, until the last of them is done", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  for (const k of Object.keys(local)) delete local[k];
+  local.settings = { server: "https://lib.example.org", key: "k", consent: 1 };
+  hooks.clicked.length = 0; badges.length = 0;
+  await start();
+  const answers = [], realFetch = globalThis.fetch;
+  globalThis.fetch = () => new Promise((resolve) => answers.push(() => resolve(new Response(JSON.stringify({ job_id: 1 }), { headers: { "content-type": "application/json" } }))));
+  const settle = async () => { for (let i = 0; i < 20; i++) await new Promise((r) => setImmediate(r)); };
+  try {
+    const click = () => hooks.clicked.at(-1)({ menuItemId: "drollery-now", linkUrl: "https://v.example/1" }, tab);
+    const first = click(), second = click();
+    await settle();
+    assert.equal(badges.at(-1), "…");                                       // before the server has answered
+    answers[0](); await settle();
+    assert.equal(badges.at(-1), "✓");
+    t.mock.timers.tick(5000);
+    assert.equal(badges.at(-1), "…");                                       // the other one is still on its way
+    answers[1](); await Promise.all([first, second]);
+    t.mock.timers.tick(5000);
+    assert.equal(badges.at(-1), "");
+  } finally { globalThis.fetch = realFetch; }
+});
