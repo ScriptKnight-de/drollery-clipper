@@ -26,14 +26,14 @@
 
   <main id="main" hidden>
     <nav class="tabs" id="tabs" role="tablist" aria-label="What to clip" data-i18n-aria-label="tabsLabel">
-      <button class="tab" role="tab" data-mode="media"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg><span data-i18n="tabMedia">Media</span><i id="media-count"></i></button>
-      <button class="tab" role="tab" data-mode="link"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg><span data-i18n="tabLink">Link</span></button>
-      <button class="tab" role="tab" data-mode="shot"><svg viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2m8 0h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/></svg><span data-i18n="tabShot">Screenshot</span></button>
-      <button class="tab" role="tab" data-mode="text"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span data-i18n="tabText">Text</span></button>
+      <button class="tab" type="button" role="tab" id="tab-media" data-mode="media"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg><span data-i18n="tabMedia">Media</span><i id="media-count"></i></button>
+      <button class="tab" type="button" role="tab" id="tab-link" data-mode="link"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg><span data-i18n="tabLink">Link</span></button>
+      <button class="tab" type="button" role="tab" id="tab-shot" data-mode="shot"><svg viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2m8 0h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/></svg><span data-i18n="tabShot">Screenshot</span></button>
+      <button class="tab" type="button" role="tab" id="tab-text" data-mode="text"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span data-i18n="tabText">Text</span></button>
     </nav>
 
     <div class="scroll">
-      <section class="panel" id="panel-media" role="tabpanel" hidden>
+      <section class="panel" id="panel-media" role="tabpanel" aria-labelledby="tab-media" hidden>
         <div class="filters" id="media-filters" hidden>
           <div class="chips" id="filter-kinds" role="group" data-i18n-aria-label="filterLabel"></div>
           <div class="pickbar"><button class="linkbtn" id="pick-all" type="button" data-i18n="selectShown">Select all shown</button><button class="linkbtn" id="pick-clear" type="button" data-i18n="selectNone" hidden>Clear selection</button><span class="hint" id="pick-count"></span></div>
@@ -48,7 +48,7 @@
         <p class="hint" id="media-empty" data-i18n="mediaEmpty" hidden>No images, videos or sounds were found on this page. Try the Link tab, or right-click the thing you want.</p>
       </section>
 
-      <section class="panel" id="panel-link" role="tabpanel" hidden>
+      <section class="panel" id="panel-link" role="tabpanel" aria-labelledby="tab-link" tabindex="0" hidden>
         <div class="linkcard">
           <b id="link-title"></b>
           <span class="hint" id="link-url"></span>
@@ -56,7 +56,7 @@
         <p class="hint" data-i18n="linkHelp">Drollery downloads the video, image or gallery on this page itself. That works for most video and image sites.</p>
       </section>
 
-      <section class="panel" id="panel-shot" role="tabpanel" hidden>
+      <section class="panel" id="panel-shot" role="tabpanel" aria-labelledby="tab-shot" hidden>
         <div class="shots">
           <button class="shot" id="shot-visible"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8"/></svg><b data-i18n="shotVisible">Visible part</b><span class="hint" data-i18n="shotVisibleHint">What you see now</span></button>
           <button class="shot" id="shot-region"><svg viewBox="0 0 24 24"><path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4"/></svg><b data-i18n="shotRegion">Select an area</b><span class="hint" data-i18n="shotRegionHint">Drag over it on the page</span></button>
@@ -67,7 +67,7 @@
         <p class="hint" data-i18n="shotHelp">The picture opens in a window of its own, where you can add title and tags before saving.</p>
       </section>
 
-      <section class="panel" id="panel-text" role="tabpanel" hidden>
+      <section class="panel" id="panel-text" role="tabpanel" aria-labelledby="tab-text" hidden>
         <div class="field">
           <label for="text-body" data-i18n="tabText">Text</label>
           <textarea class="input" id="text-body" rows="5" placeholder="Select text on the page first, or type here" data-i18n-placeholder="textPlaceholder"></textarea>
@@ -86,12 +86,12 @@
         <div class="field">
           <label for="tag-input" data-i18n="fieldTags">Tags</label>
           <div class="chips" id="tag-chips"><input id="tag-input" class="bare" placeholder="Add a tag" data-i18n-placeholder="tagPlaceholder" enterkeyhint="done"></div>
-          <div class="suggest" id="tag-suggest" role="listbox" aria-label="Tag suggestions" data-i18n-aria-label="tagSuggestions"></div>
+          <div class="suggest" id="tag-suggest" role="group" aria-label="Tag suggestions" data-i18n-aria-label="tagSuggestions"></div>
         </div>
         <div class="field">
           <label for="person-input" data-i18n="fieldPeople">People</label>
           <div class="chips" id="person-chips"><input id="person-input" class="bare" placeholder="Search people" data-i18n-placeholder="personPlaceholder" enterkeyhint="search"></div>
-          <div class="suggest people" id="person-suggest" role="listbox" aria-label="People suggestions" data-i18n-aria-label="peopleSuggestions"></div>
+          <div class="suggest people" id="person-suggest" role="group" aria-label="People suggestions" data-i18n-aria-label="peopleSuggestions"></div>
         </div>
       </form>
     </div>
