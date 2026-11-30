@@ -25,6 +25,7 @@ export function createUnfinished(area, now = Date.now) {
   return {
     async get(key) { try { return (await read()).find(([k]) => k === key)?.[1].id ?? null; } catch { return null; } },
     set: (key, id) => change(key, { id, at: now() }),
+    prune: () => change(null, null),                                     // writes back only what has not expired
     delete: (key) => change(key, null),
   };
 }
