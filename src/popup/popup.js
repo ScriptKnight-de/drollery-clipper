@@ -5,6 +5,7 @@ import { sendClip } from "../lib/send.js";
 import { addTag, hostOf } from "../lib/clip.js";
 import { t, translatePage } from "../lib/i18n.js";
 import { createUnfinished } from "../lib/unfinished.js";
+import { latestOnly } from "../lib/suggest.js";
 import { scanPage } from "../content/scan.js";
 
 const $ = (id) => document.getElementById(id);
@@ -19,8 +20,6 @@ const icon = (name) => { const t = document.createElement("template"); t.innerHT
 
 const state = { s: null, api: null, mode: "link", page: null, media: [], picks: new Set(), filter: "all", hideSmall: false, draft: null, tags: [], people: [], saved: null };
 const picture = new Map();                                              // person id -> local address of the picture
-
-init().catch((e) => fail(e));
 
 async function init() {
   translatePage();
@@ -194,13 +193,9 @@ function renderTags() {
   state.tags.forEach((t, i) => box.insertBefore(chip(t, "tag", () => { state.tags.splice(i, 1); renderTags(); suggestTags(); }), $("tag-input")));
 }
 
-let tagTimer;
-function suggestTags() {
-  clearTimeout(tagTimer);
-  tagTimer = setTimeout(async () => {
-    const q = $("tag-input").value.trim().replace(/^#/, "");
-    let found = [];
-    try { found = await state.api.tags(q, 8); } catch { /* suggestions are a convenience */ }
+const suggestTags = latestOnly(
+  () => state.api.tags($("tag-input").value.trim().replace(/^#/, ""), 8),
+  (found) => {
     const box = $("tag-suggest");
     box.replaceChildren();
     for (const t of found.filter((x) => !state.tags.includes(x.tag))) {
@@ -210,8 +205,7 @@ function suggestTags() {
       b.addEventListener("click", () => { state.tags = addTag(state.tags, t.tag); $("tag-input").value = ""; renderTags(); suggestTags(); $("tag-input").focus(); });
       box.append(b);
     }
-  }, 120);
-}
+  });
 
 function wireTags() {
   const input = $("tag-input");
@@ -243,13 +237,9 @@ function renderPeople() {
   state.people.forEach((p, i) => box.insertBefore(chip(p.name, "person", () => { state.people.splice(i, 1); renderPeople(); suggestPeople(); }, avatar(p)), $("person-input")));
 }
 
-let personTimer;
-function suggestPeople() {
-  clearTimeout(personTimer);
-  personTimer = setTimeout(async () => {
-    const q = $("person-input").value.trim();
-    let found = [];
-    try { found = await state.api.people(q, 6); } catch { /* a convenience */ }
+const suggestPeople = latestOnly(
+  () => state.api.people($("person-input").value.trim(), 6),
+  (found) => {
     const box = $("person-suggest");
     box.replaceChildren();
     for (const p of found.filter((x) => !state.people.some((y) => y.id === x.id))) {
@@ -258,8 +248,7 @@ function suggestPeople() {
       b.addEventListener("click", () => { state.people.push(p); $("person-input").value = ""; renderPeople(); suggestPeople(); $("person-input").focus(); });
       box.append(b);
     }
-  }, 120);
-}
+  });
 
 function wirePeople() {
   const input = $("person-input");
@@ -350,3 +339,5 @@ function fail(e) {
   $("done-title").textContent = t("somethingWrong"); $("done-text").textContent = e.message || String(e);
   $("done-open").hidden = true; $("done-again").hidden = true;
 }
+
+init().catch((e) => fail(e));          // last, when every constant above exists
