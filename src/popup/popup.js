@@ -7,17 +7,10 @@ import { t, translatePage } from "../lib/i18n.js";
 import { createUnfinished } from "../lib/unfinished.js";
 import { latestOnly } from "../lib/suggest.js";
 import { wireTabKeys, markSelected } from "../lib/tabs.js";
+import { icon } from "../lib/icons.js";
 import { scanPage } from "../content/scan.js";
 
 const $ = (id) => document.getElementById(id);
-const ICONS = {
-  image: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>',
-  video: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg>',
-  audio: '<svg viewBox="0 0 24 24"><path d="M9 18V6l11-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>',
-  tick: '<svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>',
-  cross: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>',
-};
-const icon = (name) => { const t = document.createElement("template"); t.innerHTML = ICONS[name]; return t.content.firstChild; };
 
 const state = { s: null, api: null, mode: "link", page: null, media: [], picks: new Set(), filter: "all", hideSmall: false, draft: null, tags: [], people: [], saved: null };
 const picture = new Map();                                              // person id -> local address of the picture
