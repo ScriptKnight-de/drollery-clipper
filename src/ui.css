@@ -13,6 +13,8 @@
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
+h1, h2, h3 { text-wrap: balance; }          /* browsers without these wrap as before */
+p, li, small, .hint { text-wrap: pretty; }
 body { background: var(--bg); color: var(--tx); font: 400 14px/20px var(--sans); -webkit-font-smoothing: antialiased; }
 button, input, textarea { font: inherit; color: inherit; }
 [hidden] { display: none !important; }

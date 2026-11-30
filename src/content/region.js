@@ -14,7 +14,7 @@
     .hint,.size{background:#1c1c1e;color:#f2f2f3;border:1px solid rgba(255,255,255,.28);box-shadow:0 6px 20px rgba(0,0,0,.35)}
     .hint{position:fixed;left:50%;top:18px;transform:translateX(-50%);padding:8px 14px;border-radius:12px;font:500 14px/1.4 system-ui,sans-serif}
     .hint b{font-weight:700}
-    .size{position:fixed;border-radius:6px;padding:2px 8px;font:600 12px/18px system-ui,sans-serif;display:none;box-shadow:none}
+    .size{position:fixed;border-radius:6px;padding:2px 8px;font:600 12px/18px system-ui,sans-serif;font-variant-numeric:tabular-nums;display:none;box-shadow:none}
     @media (prefers-color-scheme: light){.hint,.size{background:#fff;color:#1c1c1e;border-color:rgba(0,0,0,.28)}}
   </style><div class="veil"></div><div class="box"></div><div class="size"></div><div class="hint"></div>`;
   const hint = root.querySelector(".hint"), esc = document.createElement("b");
