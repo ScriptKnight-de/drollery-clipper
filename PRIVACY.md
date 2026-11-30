@@ -53,8 +53,8 @@ In the extension's storage, on your device:
 | What | Why | How long |
 |---|---|---|
 | Server address, API key, your options and your agreement | to work | until you change them or remove the extension |
-| A clip waiting for its window (such as a screenshot or selected text, with the page's address and title) | to hand it to the window where you edit it | removed when that window opens; if the window never loads, until you remove the extension |
-| For an upload whose details did not arrive: a fingerprint (hash) of the clip, the item's number and the time | so that saving again adds the details to that item | used for one hour; deleted at the next such change after that, or when you remove the extension; 20 at most |
+| A clip waiting for its window (such as a screenshot or selected text, with the page's address and title) | to hand it to the window where you edit it | removed when that window opens; if the window never loads, at the next start of the browser or update of the extension |
+| For an upload whose details did not arrive: a fingerprint (hash) of the clip, the item's number and the time | so that saving again adds the details to that item | used for one hour; deleted after that at the next such change, start of the browser or update of the extension; 20 at most |
 | While you select an area: the tab's number, address and title | to take the picture afterwards | until you finish or cancel, at the latest until you close the browser |
 
 The extension does not encrypt this storage itself; your browser and your device protect it. Use an API key made for this browser
@@ -151,8 +151,8 @@ Im Speicher der Erweiterung auf deinem Gerät:
 | Was | Wozu | Wie lange |
 |---|---|---|
 | Serveradresse, API-Schlüssel, deine Einstellungen und deine Zustimmung | damit die Erweiterung arbeitet | bis du sie änderst oder die Erweiterung entfernst |
-| Ein Clip, der auf sein Fenster wartet (etwa Screenshot oder markierter Text, mit Adresse und Titel der Seite) | Übergabe an das Fenster zum Bearbeiten | entfernt, sobald das Fenster öffnet; lädt es nie, bis du die Erweiterung entfernst |
-| Bei einem Upload, dessen Angaben nicht ankamen: ein Fingerabdruck (Hash) des Clips, die Nummer des Eintrags und die Zeit | damit erneutes Speichern die Angaben dort ergänzt | eine Stunde lang genutzt; gelöscht bei der nächsten solchen Änderung danach oder mit der Erweiterung; höchstens 20 |
+| Ein Clip, der auf sein Fenster wartet (etwa Screenshot oder markierter Text, mit Adresse und Titel der Seite) | Übergabe an das Fenster zum Bearbeiten | entfernt, sobald das Fenster öffnet; lädt es nie, beim nächsten Start des Browsers oder Update der Erweiterung |
+| Bei einem Upload, dessen Angaben nicht ankamen: ein Fingerabdruck (Hash) des Clips, die Nummer des Eintrags und die Zeit | damit erneutes Speichern die Angaben dort ergänzt | eine Stunde lang genutzt; danach gelöscht bei der nächsten solchen Änderung, beim Start des Browsers oder bei einem Update; höchstens 20 |
 | Während du einen Bereich wählst: Nummer, Adresse und Titel des Tabs | um danach das Bild aufzunehmen | bis du fertig bist oder abbrichst, längstens bis zum Schließen des Browsers |
 
 Die Erweiterung verschlüsselt diesen Speicher nicht selbst; ihn schützen dein Browser und dein Gerät. Nimm einen API-Schlüssel nur für

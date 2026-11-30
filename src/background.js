@@ -6,6 +6,7 @@ import { sendClip } from "./lib/send.js";
 import { draftFromMenu } from "./lib/clip.js";
 import { t } from "./lib/i18n.js";
 import { createUnfinished } from "./lib/unfinished.js";
+import { cleanUp } from "./lib/cleanup.js";
 import { captureFullPage, toDataUrl } from "./lib/fullshot.js";
 
 const MENU_NOW = "drollery-now", MENU_MORE = "drollery-more", MENU_ROOT = "drollery";
@@ -19,6 +20,9 @@ async function buildMenus() {
 }
 ext.runtime.onInstalled.addListener(buildMenus);
 ext.runtime.onStartup?.addListener(buildMenus);
+const tidy = () => cleanUp(ext.storage.local).catch(() => { /* next time */ });
+ext.runtime.onInstalled.addListener(tidy);
+ext.runtime.onStartup?.addListener(tidy);
 
 ext.contextMenus.onClicked.addListener(async (info, tab) => {
   const s = await settings.load();

@@ -5,11 +5,14 @@ import assert from "node:assert/strict";
 const session = {}, injected = [], windows = [], local = {};
 const tab = { id: 4, windowId: 2, url: "https://p.example/", title: "Page" };
 let onMessage;
-const area = (data) => ({ get: async (k) => (k in data ? { [k]: data[k] } : {}), set: async (o) => { Object.assign(data, o); }, remove: async (k) => { delete data[k]; } });
+const area = (data) => ({ get: async (k) => (k === null ? { ...data } : k in data ? { [k]: data[k] } : {}), set: async (o) => { Object.assign(data, o); }, remove: async (k) => { for (const one of [].concat(k)) delete data[one]; } });
 const event = { addListener() {} };
+const hooks = { installed: [], started: [], clicked: [] }, badges = [];
+const hook = (list) => ({ addListener: (f) => { list.push(f); } });
 globalThis.chrome = {
-  runtime: { onInstalled: event, onStartup: event, onMessage: { addListener: (f) => { onMessage = f; } }, getURL: (p) => p },
-  contextMenus: { onClicked: event },
+  runtime: { onInstalled: hook(hooks.installed), onStartup: hook(hooks.started), onMessage: { addListener: (f) => { onMessage = f; } }, getURL: (p) => p },
+  contextMenus: { onClicked: hook(hooks.clicked), removeAll: async () => {}, create() {} },
+  action: { setBadgeBackgroundColor() {}, setBadgeText: (o) => { badges.push(o.text); }, setTitle() {} },
   storage: { session: area(session), local: area(local) },
   tabs: { get: async () => tab, captureVisibleTab: async () => "data:image/png;base64,AAAA" },
   scripting: { executeScript: async (o) => { injected.push(o); } },
@@ -49,4 +52,17 @@ test("an area from another tab is ignored, and cancelling forgets the selection"
   await send({ type: "region", cancelled: true }, { tab });
   await send(area10, { tab });
   assert.equal(windows.length, 0);
+});
+
+test("a browser start and an update remove clips left behind and expired uploads, and nothing else", async () => {
+  for (const list of [hooks.installed, hooks.started]) {
+    for (const k of Object.keys(local)) delete local[k];
+    Object.assign(local, { "draft:a": {}, "draft:b": {}, settings: { server: "x" }, unfinished: { old: { id: 1, at: 0 }, fresh: { id: 2, at: Date.now() } } });
+    list.length = 0;
+    await start();
+    for (const f of list) await f();
+    await new Promise((r) => setTimeout(r, 5));
+    assert.deepEqual(Object.keys(local).sort(), ["settings", "unfinished"]);
+    assert.deepEqual(Object.keys(local.unfinished), ["fresh"]);
+  }
 });
