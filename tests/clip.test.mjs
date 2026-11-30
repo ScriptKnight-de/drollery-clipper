@@ -1,7 +1,7 @@
 import "./english.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { normalizeServer, parseTags, addTag, truncate, filenameFor, kindOfMime, hostOf, describe, guessTitle, wrapLines, explainError, draftFromMenu } from "../src/lib/clip.js";
+import { normalizeServer, parseTags, addTag, truncate, filenameFor, kindOfMime, hostOf, describe, guessTitle, wrapLines, explainError, draftFromMenu, sendsKeyInClear } from "../src/lib/clip.js";
 
 test("the server address is tidied and checked", () => {
   assert.deepEqual(normalizeServer("drollery.example.org/"), { ok: true, url: "http://drollery.example.org", origin: "http://drollery.example.org" });
@@ -81,4 +81,9 @@ test("a right-click becomes a clip: media, then link, then selection, then page"
   assert.deepEqual(draftFromMenu({ pageUrl: tab.url }, tab).kind, "link");
   assert.equal(draftFromMenu({ srcUrl: "blob:https://e.example/1", mediaType: "video", pageUrl: tab.url }, tab).kind, "link");     // a blob address cannot be fetched by anyone else
   assert.equal(draftFromMenu({ srcUrl: "https://e.example/x", mediaType: undefined, pageUrl: tab.url }, tab).kind, "link");
+});
+
+test("an unencrypted key is warned about only when the server is not clearly in your own network", () => {
+  for (const a of ["lib.example.org", "http://lib.example.org:8000", "http://8.8.8.8", "172.32.0.1", "100.128.0.1", "192.169.1.1", "http://[2001:db8::1]", "fcbarcelona.com", "fd.example.org", "10.example.org"]) assert.equal(sendsKeyInClear(a), true, a);
+  for (const a of ["https://lib.example.org", "localhost:8000", "nas", "nas.local", "box.lan", "x.fritz.box", "pi.home.arpa", "drollery.internal.", "127.0.0.1", "10.1.2.3", "172.16.0.1", "172.31.255.1", "192.168.20.5:3000", "169.254.1.1", "100.101.102.103", "http://[::1]:8000", "http://[fd12:3456::1]", "http://[fe80::1]", "", "ftp://x.example"]) assert.equal(sendsKeyInClear(a), false, a);
 });

@@ -270,6 +270,9 @@
   "connecting": {
     "message": "Connecting…"
   },
+  "keyInClear": {
+    "message": "Not encrypted: with http:// anyone on the way to this server can read your API key. Use https:// if the server offers it."
+  },
   "needPermission": {
     "message": "The browser needs your permission to talk to this address"
   },
