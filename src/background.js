@@ -66,7 +66,9 @@ async function crop(dataUrl, rect, dpr) {
   return new Promise((resolve) => { const r = new FileReader(); r.onload = () => resolve(r.result); r.readAsDataURL(blob); });
 }
 
-let waitingForRegion = null;     // { tab }
+// The tab an area is being selected on. Not kept in a variable: the browser may stop an idle background script while the person is
+// still choosing, and the one that is started for the answer would know nothing. storage.session lasts as long as the browser runs.
+const REGION = "pendingRegion";
 
 ext.runtime.onMessage.addListener((msg, sender, respond) => {
   (async () => {
@@ -76,11 +78,12 @@ ext.runtime.onMessage.addListener((msg, sender, respond) => {
       await openDraft({ kind: "image", dataUrl, pageUrl: tab.url, pageTitle: tab.title });
     } else if (msg.type === "shot-region") {
       const tab = await ext.tabs.get(msg.tabId);
-      waitingForRegion = { tab };
+      await ext.storage.session.set({ [REGION]: { id: tab.id, windowId: tab.windowId, url: tab.url, title: tab.title } });
       await ext.scripting.executeScript({ target: { tabId: tab.id }, files: ["content/region.js"] });
-    } else if (msg.type === "region" && sender.tab && waitingForRegion?.tab.id === sender.tab.id) {
-      const { tab } = waitingForRegion;
-      waitingForRegion = null;
+    } else if (msg.type === "region" && sender.tab) {
+      const tab = (await ext.storage.session.get(REGION))[REGION];
+      if (tab?.id !== sender.tab.id) return;
+      await ext.storage.session.remove(REGION);
       if (msg.cancelled) return;
       const full = await takeVisible(tab.windowId);
       const dataUrl = await crop(full, msg.rect, msg.dpr);
