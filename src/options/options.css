@@ -15,6 +15,10 @@ body { min-height: 100vh; }
 .check input { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--ac); }
 .check span { display: grid; gap: 2px; }
 .check small { color: var(--tx3); font-size: 12.5px; line-height: 17px; }
+.consent { display: grid; gap: 8px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--ln2); background: var(--s2); }
+.consent h3 { margin: 0; font-size: 13px; line-height: 18px; }
+.consent p { margin: 0; }
+.consent ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; color: var(--tx2); }
 .how { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
 .how li { color: var(--tx2); }
 .how b { display: block; color: var(--tx); margin-bottom: 2px; }

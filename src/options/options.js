@@ -13,6 +13,13 @@ const ALL_SITES = { origins: ["http://*/*", "https://*/*"] };
   $("server").value = s.server; $("key").value = s.key;
   $("includeSource").checked = s.includeSource; $("defaultTags").value = s.defaultTags;
   $("download").checked = await ext.permissions.contains(ALL_SITES);
+  $("consent").checked = s.consent === settings.CONSENT_VERSION;
+  // taking the agreement back counts at once; giving it counts with "Save"
+  $("consent").addEventListener("change", async () => {
+    if ($("consent").checked) return say("");
+    await settings.save({ consent: 0 });
+    say(t("consentWithdrawn"));
+  });
 
   warn();
   let typing;
@@ -48,13 +55,14 @@ async function connect(keep) {
   const server = normalizeServer($("server").value), key = $("key").value.trim();
   if (!server.ok) return say(server.error, "bad");
   if (!key) return say(t("pasteKey"), "bad");
+  if (!$("consent").checked) { $("consent").focus(); return say(t("needConsent"), "bad"); }
   say(t("connecting"));
   // the browser asks the person once for access to this address; it has to be asked for in response to this click
   const granted = await ext.permissions.request({ origins: [server.origin + "/*"] });
   if (!granted) return say(t("needPermission"), "bad");
   try {
     const me = await new Drollery(server.url, key).me();
-    if (keep) { await settings.save({ server: server.url, key }); $("server").value = server.url; }
+    if (keep && $("consent").checked) { await settings.save({ server: server.url, key, consent: settings.CONSENT_VERSION }); $("server").value = server.url; }
     say((keep ? t("savedDot") + " " : "") + (me.version ? t("connectedAsV", me.version, me.username) : t("connectedAs", me.username)), "ok");
   } catch (e) { say(e.message, "bad"); }
 }
