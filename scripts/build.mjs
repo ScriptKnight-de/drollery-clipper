@@ -11,7 +11,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const src = join(root, "src"), dist = join(root, "dist");
+const src = join(root, "src");
 
 export function manifestFor(browser, base) {
   const m = structuredClone(base);
@@ -25,7 +25,8 @@ export function manifestFor(browser, base) {
   return m;
 }
 
-export function build() {
+/** Builds into `dist` (emptied first). The tests pass a folder of their own, so that they never touch the release files. */
+export function build(dist = join(root, "dist")) {
   const base = JSON.parse(readFileSync(join(src, "manifest.json"), "utf8"));
   rmSync(dist, { recursive: true, force: true });
   const out = [];
