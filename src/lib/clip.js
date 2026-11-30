@@ -1,15 +1,23 @@
 // Small pure helpers, shared by the popup, the background script and the tests. Nothing in here touches the browser.
 import { t } from "./i18n.js";
 
-/** The address of the Drollery server as the user typed it, made tidy. Returns { ok, url, origin } or { ok: false, error }. */
+/**
+ * The address of the Drollery server as the user typed it, made tidy. Returns { ok, url, origin } or { ok: false, error }.
+ * The API key and the clips travel to it, so it has to be https; plain http is only for a server in your own network. An address
+ * typed without either gets https, or http when it is clearly local.
+ */
 export function normalizeServer(input) {
   let text = String(input ?? "").trim();
   if (!text) return { ok: false, error: t("errNoServer") };
-  if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(text)) text = "http://" + text;
+  const typed = /^[a-z][a-z0-9+.-]*:\/\//i.test(text);
   let u;
-  try { u = new URL(text); } catch { return { ok: false, error: t("errNotAddress") }; }
+  try {
+    u = new URL(typed ? text : "http://" + text);
+    if (!typed && !isLocalHost(u.hostname)) u = new URL("https://" + text);
+  } catch { return { ok: false, error: t("errNotAddress") }; }
   if (u.protocol !== "http:" && u.protocol !== "https:") return { ok: false, error: t("errScheme") };
   if (u.username || u.password) return { ok: false, error: t("errCreds") };
+  if (u.protocol === "http:" && !isLocalHost(u.hostname)) return { ok: false, error: t("errNeedHttps"), needsHttps: true };
   const path = u.pathname.replace(/\/+$/, "");
   return { ok: true, url: u.origin + path, origin: u.origin };
 }
@@ -24,14 +32,6 @@ export function isLocalHost(host) {
     return a === 10 || a === 127 || (a === 192 && b === 168) || (a === 172 && b >= 16 && b <= 31) || (a === 169 && b === 254) || (a === 100 && b >= 64 && b <= 127);          // the last: shared space, which Tailscale uses
   }
   return !h.includes(".") || /\.(localhost|local|lan|internal|home\.arpa|fritz\.box)$/.test(h);
-}
-
-/** True when the key would travel unencrypted to a server that is not clearly in your own network. */
-export function sendsKeyInClear(input) {
-  const server = normalizeServer(input);
-  if (!server.ok) return false;
-  const u = new URL(server.url);
-  return u.protocol === "http:" && !isLocalHost(u.hostname);
 }
 
 /** Tags the way Drollery writes them: no #, lower case, no repeats. Commas, spaces and line breaks separate them. */

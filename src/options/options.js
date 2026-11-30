@@ -1,7 +1,7 @@
 import { ext } from "../lib/ext.js";
 import * as settings from "../lib/settings.js";
 import { Drollery } from "../lib/api.js";
-import { normalizeServer, sendsKeyInClear } from "../lib/clip.js";
+import { normalizeServer } from "../lib/clip.js";
 import { t, translatePage } from "../lib/i18n.js";
 
 const $ = (id) => document.getElementById(id);
@@ -35,7 +35,8 @@ const ALL_SITES = { origins: ["http://*/*", "https://*/*"] };
 
 /** The region stays on the page and only its content changes, so that screen readers announce it. */
 function warn() {
-  const box = $("server-warning"), text = sendsKeyInClear($("server").value) ? t("keyInClear") : "";
+  const server = normalizeServer($("server").value);
+  const box = $("server-warning"), text = server.needsHttps ? server.error : "";
   if (box.textContent === text) return;
   box.textContent = text;
   box.className = text ? "note bad" : "";

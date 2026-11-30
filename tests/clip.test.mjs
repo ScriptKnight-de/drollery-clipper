@@ -1,10 +1,10 @@
 import "./english.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { normalizeServer, parseTags, addTag, truncate, filenameFor, kindOfMime, hostOf, describe, guessTitle, wrapLines, explainError, draftFromMenu, sendsKeyInClear } from "../src/lib/clip.js";
+import { normalizeServer, parseTags, addTag, truncate, filenameFor, kindOfMime, hostOf, describe, guessTitle, wrapLines, explainError, draftFromMenu } from "../src/lib/clip.js";
 
 test("the server address is tidied and checked", () => {
-  assert.deepEqual(normalizeServer("drollery.example.org/"), { ok: true, url: "http://drollery.example.org", origin: "http://drollery.example.org" });
+  assert.deepEqual(normalizeServer("drollery.example.org/"), { ok: true, url: "https://drollery.example.org", origin: "https://drollery.example.org" });
   assert.equal(normalizeServer(" https://lib.example.org:8443/media/ ").url, "https://lib.example.org:8443/media");
   assert.equal(normalizeServer("https://lib.example.org/media//").url, "https://lib.example.org/media");
   for (const bad of ["", "   ", "ftp://x.example", "http://", "https://user:pw@x.example", "javascript:alert(1)"]) assert.equal(normalizeServer(bad).ok, false, bad);
@@ -83,7 +83,21 @@ test("a right-click becomes a clip: media, then link, then selection, then page"
   assert.equal(draftFromMenu({ srcUrl: "https://e.example/x", mediaType: undefined, pageUrl: tab.url }, tab).kind, "link");
 });
 
-test("an unencrypted key is warned about only when the server is not clearly in your own network", () => {
-  for (const a of ["lib.example.org", "http://lib.example.org:8000", "http://8.8.8.8", "172.32.0.1", "100.128.0.1", "192.169.1.1", "http://[2001:db8::1]", "fcbarcelona.com", "fd.example.org", "10.example.org"]) assert.equal(sendsKeyInClear(a), true, a);
-  for (const a of ["https://lib.example.org", "localhost:8000", "nas", "nas.local", "box.lan", "x.fritz.box", "pi.home.arpa", "drollery.internal.", "127.0.0.1", "10.1.2.3", "172.16.0.1", "172.31.255.1", "192.168.20.5:3000", "169.254.1.1", "100.101.102.103", "http://[::1]:8000", "http://[fd12:3456::1]", "http://[fe80::1]", "", "ftp://x.example"]) assert.equal(sendsKeyInClear(a), false, a);
+test("plain http is only possible for a server in your own network", () => {
+  for (const a of ["http://lib.example.org", "HTTP://lib.example.org:8000", "http://8.8.8.8", "http://172.32.0.1", "http://100.128.0.1", "http://192.169.1.1", "http://[2001:db8::1]", "http://fcbarcelona.com", "http://fd.example.org", "http://10.example.org"]) {
+    const r = normalizeServer(a);
+    assert.equal(r.ok, false, a); assert.equal(r.needsHttps, true, a); assert.match(r.error, /https/);
+  }
+  for (const a of ["http://localhost:8000", "http://nas", "http://nas.local", "http://box.lan", "http://x.fritz.box", "http://pi.home.arpa", "http://drollery.internal.", "http://127.0.0.1", "http://10.1.2.3", "http://172.16.0.1", "http://172.31.255.1", "http://192.168.20.5:3000", "http://169.254.1.1", "http://100.101.102.103", "http://[::1]:8000", "http://[fd12:3456::1]", "http://[fe80::1]"]) {
+    const r = normalizeServer(a);
+    assert.equal(r.ok, true, a); assert.match(r.url, /^http:/, a);
+  }
+});
+
+test("an address without http or https gets https, except in your own network", () => {
+  assert.equal(normalizeServer("lib.example.org:8000").url, "https://lib.example.org:8000");
+  assert.equal(normalizeServer("lib.example.org:80/media").url, "https://lib.example.org:80/media");          // the typed port is kept
+  assert.equal(normalizeServer("8.8.8.8").url, "https://8.8.8.8");
+  assert.equal(normalizeServer("nas:8000").url, "http://nas:8000");
+  assert.equal(normalizeServer("192.168.1.5/drollery").url, "http://192.168.1.5/drollery");
 });

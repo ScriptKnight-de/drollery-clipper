@@ -291,8 +291,8 @@
   "connecting": {
     "message": "Connecting…"
   },
-  "keyInClear": {
-    "message": "Not encrypted: with http:// anyone on the way to this server can read your API key. Use https:// if the server offers it."
+  "errNeedHttps": {
+    "message": "Use https://. Plain http:// is only possible for a server in your own network, because your API key would travel unencrypted."
   },
   "needPermission": {
     "message": "The browser needs your permission to talk to this address"

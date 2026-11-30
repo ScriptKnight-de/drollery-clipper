@@ -291,8 +291,8 @@
   "connecting": {
     "message": "Verbinde…"
   },
-  "keyInClear": {
-    "message": "Nicht verschlüsselt: Mit http:// kann jeder auf dem Weg zu diesem Server deinen API-Schlüssel mitlesen. Nimm https://, wenn der Server es anbietet."
+  "errNeedHttps": {
+    "message": "Nimm https://. Unverschlüsseltes http:// geht nur für einen Server in deinem eigenen Netz, weil dein API-Schlüssel sonst offen übertragen würde."
   },
   "needPermission": {
     "message": "Der Browser braucht deine Erlaubnis, mit dieser Adresse zu sprechen"
