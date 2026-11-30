@@ -20,7 +20,10 @@ export function manifestFor(browser, base) {
     m.minimum_chrome_version = "123";                     // light-dark() in the stylesheets
   } else {
     m.background = { scripts: ["background.js"], type: "module" };
-    m.browser_specific_settings = { gecko: { id: "clipper@drollery.example", strict_min_version: "128.0", data_collection_permissions: { required: ["none"] } } };
+    // The ID is permanent: another one is another add-on. What is declared here is what goes to the person's own server; Mozilla
+    // counts that as transmission. Firefox 140 is the first that shows this declaration and asks for consent when installing.
+    m.browser_specific_settings = { gecko: { id: "drollery-clipper@scriptknight.de", strict_min_version: "140.0",
+      data_collection_permissions: { required: ["authenticationInfo", "browsingActivity", "websiteContent"] } } };
   }
   return m;
 }
