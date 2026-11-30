@@ -1,0 +1,52 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+
+// A browser that is just enough for the screenshot steps of background.js.
+const session = {}, injected = [], windows = [], local = {};
+const tab = { id: 4, windowId: 2, url: "https://p.example/", title: "Page" };
+let onMessage;
+const area = (data) => ({ get: async (k) => (k in data ? { [k]: data[k] } : {}), set: async (o) => { Object.assign(data, o); }, remove: async (k) => { delete data[k]; } });
+const event = { addListener() {} };
+globalThis.chrome = {
+  runtime: { onInstalled: event, onStartup: event, onMessage: { addListener: (f) => { onMessage = f; } }, getURL: (p) => p },
+  contextMenus: { onClicked: event },
+  storage: { session: area(session), local: area(local) },
+  tabs: { get: async () => tab, captureVisibleTab: async () => "data:image/png;base64,AAAA" },
+  scripting: { executeScript: async (o) => { injected.push(o); } },
+  windows: { create: async (o) => { windows.push(o); } },
+};
+globalThis.createImageBitmap = async () => ({ width: 800, height: 600 });
+globalThis.OffscreenCanvas = class { getContext() { return { drawImage() {} }; } async convertToBlob() { return new Blob(["x"], { type: "image/png" }); } };
+globalThis.FileReader = class { readAsDataURL() { this.result = "data:image/png;base64,eA=="; queueMicrotask(() => this.onload()); } };
+
+await import("./english.mjs");          // only now: it loads lib/ext.js, which takes the browser it finds at that moment
+
+let starts = 0;
+/** Start background.js afresh, as the browser does after it stopped it: nothing in its variables survives. */
+const start = () => import(`../src/background.js?start=${++starts}`);
+const send = (msg, sender = {}) => new Promise((resolve) => onMessage(msg, sender, resolve));
+const area10 = { type: "region", rect: { x: 0, y: 0, w: 10, h: 10 }, dpr: 1 };
+
+test("an area chosen after the background script was restarted is still clipped, once", async () => {
+  await start();
+  assert.deepEqual(await send({ type: "shot-region", tabId: 4 }), { ok: true });
+  assert.equal(injected.length, 1);
+  await start();
+  assert.deepEqual(await send(area10, { tab }), { ok: true });
+  assert.equal(windows.length, 1);
+  const draft = Object.values(local)[0];
+  assert.deepEqual([draft.kind, draft.pageUrl, draft.pageTitle], ["image", tab.url, tab.title]);
+  await send(area10, { tab });
+  assert.equal(windows.length, 1);
+});
+
+test("an area from another tab is ignored, and cancelling forgets the selection", async () => {
+  windows.length = 0;
+  await start();
+  await send({ type: "shot-region", tabId: 4 });
+  await send(area10, { tab: { id: 99 } });
+  assert.equal(windows.length, 0);
+  await send({ type: "region", cancelled: true }, { tab });
+  await send(area10, { tab });
+  assert.equal(windows.length, 0);
+});
