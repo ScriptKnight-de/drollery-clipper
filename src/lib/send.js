@@ -3,18 +3,33 @@ import { ApiError } from "./api.js";
 import { t } from "./i18n.js";
 import { filenameFor, guessTitle, describe, parseTags } from "./clip.js";
 import { renderTextCard } from "./textcard.js";
+import { draftKey } from "./unfinished.js";
 
 const BIG = 300 * 1024 * 1024;         // above this the browser does not download the file itself, Drollery does
 
 /**
  * draft:  { kind: "media" | "link" | "image" | "text", url, dataUrl, text, pageUrl, pageTitle }
  * fields: { title, description, tags: [], people: [id] }   (what the person typed; the description may be left empty)
- * options: { includeSource }
+ * options: { includeSource, unfinished }   (unfinished: see unfinished.js)
  * Returns { status: "saved" | "duplicate" | "queued", id?, jobId? }.
  */
 export async function sendClip(api, draft, fields, options = {}) {
   const clip = clean(draft, fields, options);
   if (draft.kind === "link") return queued(await api.ingest(draft.url, clip));
+
+  const { unfinished } = options;
+  const key = unfinished ? await draftKey(api.base, draft) : "";
+  const earlier = unfinished ? await unfinished.get(key) : null;
+  if (earlier != null) {                                                  // uploaded before, but the details did not arrive: send only those
+    try {
+      await addDetails(api, earlier, clip);
+      await unfinished.delete(key);
+      return { status: "saved", id: earlier };
+    } catch (e) {
+      if (e.status !== 404) throw detailsError(e);
+      await unfinished.delete(key);                                       // deleted in Drollery meanwhile: upload it again
+    }
+  }
 
   let blob = null, name = "clip.png";
   if (draft.kind === "text") {
@@ -31,12 +46,10 @@ export async function sendClip(api, draft, fields, options = {}) {
 
   const made = await api.upload(blob, name);
   if (made.created) {
-    const patch = {};
-    if (clip.title) patch.title = clip.title;
-    if (clip.description) patch.description = clip.description;
-    if (clip.tags?.length) patch.tags = clip.tags;
-    if (clip.people?.length) patch.people = clip.people;
-    if (Object.keys(patch).length) await api.patch(made.id, patch);
+    await unfinished?.set(key, made.id);                                  // noted first: the popup may close before the answer comes
+    try { await addDetails(api, made.id, clip); }
+    catch (e) { throw detailsError(e); }
+    await unfinished?.delete(key);
     return { status: "saved", id: made.id };
   }
   if (clip.tags?.length) {                                                // already there: keep its title and people, add the tags
@@ -45,6 +58,17 @@ export async function sendClip(api, draft, fields, options = {}) {
   }
   return { status: "duplicate", id: made.id };
 }
+
+async function addDetails(api, id, clip) {
+  const patch = {};
+  if (clip.title) patch.title = clip.title;
+  if (clip.description) patch.description = clip.description;
+  if (clip.tags?.length) patch.tags = clip.tags;
+  if (clip.people?.length) patch.people = clip.people;
+  if (Object.keys(patch).length) await api.patch(id, patch);
+}
+
+function detailsError(e) { return new ApiError(t("errDetails", e.message), e.status); }
 
 function queued(res) { return { status: "queued", jobId: res.job_id }; }
 

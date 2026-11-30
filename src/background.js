@@ -5,6 +5,7 @@ import { Drollery } from "./lib/api.js";
 import { sendClip } from "./lib/send.js";
 import { draftFromMenu } from "./lib/clip.js";
 import { t } from "./lib/i18n.js";
+import { createUnfinished } from "./lib/unfinished.js";
 
 const MENU_NOW = "drollery-now", MENU_MORE = "drollery-more", MENU_ROOT = "drollery";
 const ALL = ["page", "image", "video", "audio", "link", "selection"];
@@ -29,7 +30,7 @@ ext.contextMenus.onClicked.addListener(async (info, tab) => {
 async function quickSave(s, draft, tabId) {
   const api = new Drollery(s.server, s.key);
   try {
-    const r = await sendClip(api, draft, { tags: settings.defaultTagList(s) }, { includeSource: s.includeSource });
+    const r = await sendClip(api, draft, { tags: settings.defaultTagList(s) }, { includeSource: s.includeSource, unfinished: createUnfinished(ext.storage.local) });
     badge(tabId, "✓", "#1fa463", r.status === "duplicate" ? t("badgeDuplicate") : r.status === "queued" ? t("badgeQueued") : t("badgeSaved"));
   } catch (e) {
     badge(tabId, "!", "#c43d33", e.message || t("badgeFailed"));

@@ -2,6 +2,7 @@ import "./english.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { sendClip } from "../src/lib/send.js";
+import { createUnfinished } from "../src/lib/unfinished.js";
 
 function fakeApi(over = {}) {
   const calls = [];
@@ -92,5 +93,79 @@ test("when the browser cannot get a file, Drollery is told which page it was on"
     const r = await sendClip(api, { kind: "media", url: "https://img.example/x", pageUrl: "https://p.example/gallery", pageTitle: "Gallery" }, { title: "", description: "", tags: [], people: [] }, { includeSource: false });
     assert.deepEqual(r, { status: "queued", jobId: 7 });
     assert.equal(api.calls[0][2].referer, "https://p.example/gallery");
+  } finally { restore(); }
+});
+
+function fakeArea() {
+  const data = {};
+  return { data, get: async (k) => (k in data ? { [k]: structuredClone(data[k]) } : {}), set: async (o) => { Object.assign(data, structuredClone(o)); } };
+}
+const typed = { title: "My cat", description: "Mine", tags: ["cat"], people: [3] };
+const media = { kind: "media", url: "https://c.example/cat.png", pageUrl: "https://p.example/", pageTitle: "Cats" };
+function failingOnce(status = 500) {
+  const api = fakeApi();
+  const patch = api.patch;
+  let failed = false;
+  api.patch = async (...a) => { await patch(...a); if (!failed) { failed = true; throw Object.assign(new Error("boom"), { status }); } return {}; };
+  return api;
+}
+
+test("when the details do not arrive, saving again sends them to the same item, as they are typed now", async () => {
+  const api = failingOnce(), area = fakeArea();
+  globalThis.fetch = reply("x", "image/png");
+  try {
+    await assert.rejects(sendClip(api, media, typed, { unfinished: createUnfinished(area) }), /file is saved, but its details are not.*boom/);
+    api.calls.length = 0;
+    const r = await sendClip(api, media, { ...typed, title: "Better title" }, { unfinished: createUnfinished(area) });          // a new popup, the same storage
+    assert.deepEqual(r, { status: "saved", id: 5 });
+    assert.deepEqual(api.calls, [["patch", 5, { title: "Better title", description: "Mine", tags: ["cat"], people: [3] }]]);
+    assert.deepEqual(area.data.unfinished, {});
+  } finally { restore(); }
+});
+
+test("a clip that went through is not remembered", async () => {
+  const area = fakeArea();
+  globalThis.fetch = reply("x", "image/png");
+  try {
+    await sendClip(fakeApi(), media, typed, { unfinished: createUnfinished(area) });
+    assert.deepEqual(area.data.unfinished, {});
+  } finally { restore(); }
+});
+
+test("an unfinished upload is only taken up for the same clip on the same server, and not after an hour", async () => {
+  for (const [draft, base, later] of [[{ ...media, url: "https://c.example/dog.png" }, undefined, 0], [media, "http://other.example", 0], [media, undefined, 61 * 60 * 1000]]) {
+    const api = failingOnce(), area = fakeArea();
+    let time = 1000;
+    const options = { unfinished: createUnfinished(area, () => time) };
+    globalThis.fetch = reply("x", "image/png");
+    try {
+      await assert.rejects(sendClip(api, media, typed, options));
+      api.calls.length = 0; api.base = base; time += later;
+      await sendClip(api, draft, typed, options);
+      assert.equal(api.calls[0][0], "upload");
+    } finally { restore(); }
+  }
+});
+
+test("an unfinished item that was deleted in Drollery is uploaded again", async () => {
+  const api = fakeApi(), area = fakeArea(), options = { unfinished: createUnfinished(area) };
+  const answers = [500, 404];
+  const patch = api.patch;
+  api.patch = async (...a) => { await patch(...a); const status = answers.shift(); if (status) throw Object.assign(new Error("no"), { status }); };
+  globalThis.fetch = reply("x", "image/png");
+  try {
+    await assert.rejects(sendClip(api, media, typed, options));
+    api.calls.length = 0;
+    assert.equal((await sendClip(api, media, typed, options)).status, "saved");
+    assert.deepEqual(api.calls.map((c) => c[0]), ["patch", "upload", "patch"]);
+  } finally { restore(); }
+});
+
+test("a storage that fails does not stop a save or hide the real error", async () => {
+  const broken = { get: async () => { throw new Error("storage"); }, set: async () => { throw new Error("storage"); } };
+  globalThis.fetch = reply("x", "image/png");
+  try {
+    assert.equal((await sendClip(fakeApi(), media, typed, { unfinished: createUnfinished(broken) })).status, "saved");
+    await assert.rejects(sendClip(failingOnce(), media, typed, { unfinished: createUnfinished(broken) }), /boom/);
   } finally { restore(); }
 });

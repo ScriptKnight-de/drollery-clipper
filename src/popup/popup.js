@@ -4,6 +4,7 @@ import { Drollery } from "../lib/api.js";
 import { sendClip } from "../lib/send.js";
 import { addTag, hostOf } from "../lib/clip.js";
 import { t, translatePage } from "../lib/i18n.js";
+import { createUnfinished } from "../lib/unfinished.js";
 import { scanPage } from "../content/scan.js";
 
 const $ = (id) => document.getElementById(id);
@@ -297,7 +298,7 @@ async function save() {
   btn.querySelector("svg").classList.add("spin");
   try {
     const fields = { title: $("title").value, description: $("desc").value, tags: state.tags, people: state.people.map((p) => p.id) };
-    const options = { includeSource: state.s.includeSource };
+    const options = { includeSource: state.s.includeSource, unfinished: createUnfinished(ext.storage.local) };
     if (state.mode === "media" && !state.draft && state.picks.size > 1) {
       state.saved = await sendMany(fields, options);
     } else {
