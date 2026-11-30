@@ -324,6 +324,12 @@
   "needConsent": {
     "message": "Please read what is sent and tick the box"
   },
+  "privacyLink": {
+    "message": "Privacy policy"
+  },
+  "imprintLink": {
+    "message": "Legal notice (Impressum)"
+  },
   "needPermission": {
     "message": "The browser needs your permission to talk to this address"
   },

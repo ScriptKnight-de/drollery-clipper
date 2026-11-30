@@ -60,7 +60,8 @@ test("every page and script a built page loads exists, and nothing is loaded fro
   const dir = build(outDir)[0].dir;
   for (const file of walk(dir).filter((f) => f.endsWith(".html"))) {
     const html = readFileSync(file, "utf8");
-    for (const [, ref] of html.matchAll(/(?:src|href)="([^"]+)"/g)) {
+    const loaded = html.replace(/<a\b[^>]*>/g, "");
+    for (const [, ref] of loaded.matchAll(/(?:src|href)="([^"]+)"/g)) {
       assert.ok(!/^(https?:)?\/\//.test(ref), `${file} loads ${ref}`);
       assert.ok(existsSync(join(dirname(file), ref)), `${file}: ${ref} is missing`);
     }
