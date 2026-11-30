@@ -3,6 +3,8 @@
 What to enter when submitting. Check each answer against the store's current form: names and rules change. **Never put a real server
 address or API key into this repository.**
 
+Descriptions in English and German, and the screenshots to take: [store-descriptions.md](store-descriptions.md).
+
 ## Before the first submission
 
 - [ ] `PRIVACY.md` is publicly readable at https://github.com/ScriptKnight-de/drollery-clipper/blob/main/PRIVACY.md (the options page
