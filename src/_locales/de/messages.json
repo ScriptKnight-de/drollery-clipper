@@ -39,7 +39,7 @@
     "message": "Verbinde deine Drollery"
   },
   "setupText": {
-    "message": "Gib einmal die Adresse deines Servers und einen API-Schlüssel ein. Schlüssel findest du in Drollery unter Einstellungen › API-Schlüssel."
+    "message": "Gib die Adresse deines Servers und einen API-Schlüssel ein und stimme zu, was gesendet wird. Schlüssel findest du in Drollery unter Einstellungen › API-Schlüssel."
   },
   "openOptions": {
     "message": "Optionen öffnen"
@@ -293,6 +293,36 @@
   },
   "errNeedHttps": {
     "message": "Nimm https://. Unverschlüsseltes http:// geht nur für einen Server in deinem eigenen Netz, weil dein API-Schlüssel sonst offen übertragen würde."
+  },
+  "consentTitle": {
+    "message": "Was wohin gesendet wird"
+  },
+  "consentIntro": {
+    "message": "Alles geht an die Drollery-Adresse, die du oben eingibst. Der Entwickler dieser Erweiterung erhält nichts davon."
+  },
+  "consentKey": {
+    "message": "Deinen API-Schlüssel, bei jeder Anfrage, um dich anzumelden."
+  },
+  "consentClips": {
+    "message": "Was du speicherst: Dateien, Links, Screenshots und markierten Text, mit Adresse und Titel der Seite sowie Titel, Beschreibung, Tags und Personen, die du ergänzt."
+  },
+  "consentTyping": {
+    "message": "Beim Öffnen fragt der Clipper deinen Server, wer du bist, und holt Vorschläge für Tags und Personen; was du in diese beiden Felder tippst, wird schon beim Tippen gesendet."
+  },
+  "consentSites": {
+    "message": "Um eine Datei zu holen, lädt dein Browser sie unter Umständen mit deiner Anmeldung von ihrer Website herunter."
+  },
+  "consentAgree": {
+    "message": "Ich bin einverstanden, dass diese Daten wie beschrieben gesendet werden"
+  },
+  "consentHelp": {
+    "message": "Nötig, um den Clipper zu benutzen. Entferne den Haken jederzeit, um das Senden zu beenden."
+  },
+  "consentWithdrawn": {
+    "message": "Einverständnis zurückgenommen. Ab jetzt wird nichts mehr gesendet."
+  },
+  "needConsent": {
+    "message": "Bitte lies, was gesendet wird, und setze den Haken"
   },
   "needPermission": {
     "message": "Der Browser braucht deine Erlaubnis, mit dieser Adresse zu sprechen"

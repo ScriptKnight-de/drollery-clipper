@@ -39,7 +39,7 @@
     "message": "Connect your Drollery"
   },
   "setupText": {
-    "message": "Enter the address of your server and an API key once. You find keys in Drollery under Settings › API keys."
+    "message": "Enter the address of your server and an API key, and agree to what is sent. You find keys in Drollery under Settings › API keys."
   },
   "openOptions": {
     "message": "Open options"
@@ -293,6 +293,36 @@
   },
   "errNeedHttps": {
     "message": "Use https://. Plain http:// is only possible for a server in your own network, because your API key would travel unencrypted."
+  },
+  "consentTitle": {
+    "message": "What is sent, and where"
+  },
+  "consentIntro": {
+    "message": "Everything goes to the Drollery address you enter above. The developer of this extension receives none of it."
+  },
+  "consentKey": {
+    "message": "Your API key, with every request, to sign you in."
+  },
+  "consentClips": {
+    "message": "What you clip: files, links, screenshots and selected text, with the page’s address and title, and the title, description, tags and people you add."
+  },
+  "consentTyping": {
+    "message": "When you open the clipper it asks your server who you are and for tag and people suggestions; what you type in those two fields is sent while you type."
+  },
+  "consentSites": {
+    "message": "To get a file, your browser may download it from its website with your sign-in for that site."
+  },
+  "consentAgree": {
+    "message": "I agree that this data is sent as described"
+  },
+  "consentHelp": {
+    "message": "Needed to use the clipper. Untick it at any time to stop all sending."
+  },
+  "consentWithdrawn": {
+    "message": "Agreement withdrawn. Nothing is sent from now on."
+  },
+  "needConsent": {
+    "message": "Please read what is sent and tick the box"
   },
   "needPermission": {
     "message": "The browser needs your permission to talk to this address"

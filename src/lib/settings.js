@@ -1,7 +1,11 @@
 import { ext } from "./ext.js";
 import { normalizeServer, parseTags } from "./clip.js";
 
-export const DEFAULTS = { server: "", key: "", includeSource: true, defaultTags: "" };
+// What the person agreed to on the options page before anything may be sent. Raise it when what is sent changes: everyone is then
+// asked again.
+export const CONSENT_VERSION = 1;
+
+export const DEFAULTS = { server: "", key: "", includeSource: true, defaultTags: "", consent: 0 };
 
 export async function load() {
   const stored = await ext.storage.local.get("settings");
@@ -14,9 +18,9 @@ export async function save(patch) {
   return next;
 }
 
-/** True when there is an address and a key. */
+/** True when there is an address that may be used, a key, and the person's agreement. Nothing is sent without all three. */
 export function configured(s) {
-  return Boolean(s.server && s.key && normalizeServer(s.server).ok);
+  return Boolean(s.consent === CONSENT_VERSION && s.server && s.key && normalizeServer(s.server).ok);
 }
 
 export function defaultTagList(s) {

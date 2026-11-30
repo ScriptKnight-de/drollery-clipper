@@ -23,6 +23,17 @@
       <div class="row"><input class="input" id="key" type="password" placeholder="drl_…" spellcheck="false" autocomplete="off">
         <button class="btn" type="button" id="show-key" aria-pressed="false" data-i18n="show">Show</button></div>
       <span class="hint" data-i18n="keyHelp">In Drollery open Settings › API keys, make a key for this browser and paste it here. It is stored only in this browser.</span></div>
+    <div class="consent" role="group" aria-labelledby="consent-title">
+      <h3 id="consent-title" data-i18n="consentTitle">What is sent, and where</h3>
+      <p data-i18n="consentIntro">Everything goes to the Drollery address you enter above. The developer of this extension receives none of it.</p>
+      <ul>
+        <li data-i18n="consentKey">Your API key, with every request, to sign you in.</li>
+        <li data-i18n="consentClips">What you clip: files, links, screenshots and selected text, with the page’s address and title, and the title, description, tags and people you add.</li>
+        <li data-i18n="consentTyping">When you open the clipper it asks your server who you are and for tag and people suggestions; what you type in those two fields is sent while you type.</li>
+        <li data-i18n="consentSites">To get a file, your browser may download it from its website with your sign-in for that site.</li>
+      </ul>
+      <label class="check"><input type="checkbox" id="consent"><span><b data-i18n="consentAgree">I agree that this data is sent as described</b><small data-i18n="consentHelp">Needed to use the clipper. Untick it at any time to stop all sending.</small></span></label>
+    </div>
     <div class="row end">
       <span id="status" class="status" role="status" aria-live="polite"></span>
       <button class="btn" type="button" id="test" data-i18n="testConnection">Test connection</button>
