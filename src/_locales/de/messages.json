@@ -80,6 +80,27 @@
   "shotHelp": {
     "message": "Das Bild öffnet sich in einem eigenen Fenster, wo du vor dem Speichern Titel und Tags ergänzen kannst."
   },
+  "shotFull": {
+    "message": "Ganze Seite"
+  },
+  "shotFullHint": {
+    "message": "Von oben bis unten"
+  },
+  "shotBusy": {
+    "message": "Die ganze Seite wird aufgenommen … Lass diesen Tab vorne."
+  },
+  "shotTabChanged": {
+    "message": "Abgebrochen: Der Tab war nicht mehr vorne"
+  },
+  "shotPageChanged": {
+    "message": "Abgebrochen: Die Seite hat sich während der Aufnahme geändert"
+  },
+  "shotCut": {
+    "message": "Die Seite ist zu lang für ein Bild: Nur ihr oberer Teil ist darauf."
+  },
+  "shotStill": {
+    "message": "Diese Seite lässt sich nicht als Ganzes scrollen, daher zeigt das Bild nur den sichtbaren Teil."
+  },
   "shotFailed": {
     "message": "Das Bild konnte nicht aufgenommen werden"
   },
