@@ -87,10 +87,10 @@
     "message": "Ganze Seite"
   },
   "shotFullHint": {
-    "message": "Von oben bis unten"
+    "message": "Alles, Esc stoppt"
   },
   "shotBusy": {
-    "message": "Die ganze Seite wird aufgenommen … Lass diesen Tab vorne."
+    "message": "Die ganze Seite wird aufgenommen … Lass diesen Tab vorne. Zum Abbrechen drücke Esc auf der Seite."
   },
   "shotTabChanged": {
     "message": "Abgebrochen: Der Tab war nicht mehr vorne"

@@ -1,5 +1,5 @@
 // A screenshot of the whole page: scroll down a screen at a time, take a picture of each and draw them under each other.
-import { preparePage, scrollPage, settlePage, restorePage } from "../content/fullpage.js";
+import { preparePage, scrollPage, wasStopped, settlePage, restorePage } from "../content/fullpage.js";
 import { t } from "./i18n.js";
 
 export const MAX_HEIGHT = 20000;              // picture pixels: a canvas has a limit, and a page that loads more as you scroll never ends
@@ -10,6 +10,7 @@ const REPAINT = 100;                          // after hiding bars
 /**
  * Returns { dataUrl, cut, still }: cut when the page is longer than the picture may be, still when the page as a whole does not
  * scroll (some apps scroll a box inside the page), so that only the visible part is in the picture.
+ * Returns { stopped: true } when the person pressed Esc on the page.
  * The height is the one the page has at the start, so that a page that keeps loading does not go on for ever.
  */
 export async function captureFullPage(ext, tabId, { sleep = (ms) => new Promise((r) => setTimeout(r, ms)), progress = () => {} } = {}) {
@@ -35,6 +36,7 @@ export async function captureFullPage(ext, tabId, { sleep = (ms) => new Promise(
       await inFront();
       await run(scrollPage, target);
       await sleep(LOAD);
+      if (await run(wasStopped)) return { stopped: true };
       let at = await run(settlePage, i === 0, last);
       if (at && !last && at.y < target - 1) {                              // the page became shorter: this is its end
         last = true;
@@ -57,6 +59,7 @@ export async function captureFullPage(ext, tabId, { sleep = (ms) => new Promise(
       progress(Math.min(1, (target + page.view) / total));
       if (last) break;
     }
+    if (await run(wasStopped)) return { stopped: true };                 // pressed during the last picture
     const wanted = Math.round(total * scale);
     if (wanted < canvas.height) {
       const shorter = new OffscreenCanvas(canvas.width, wanted);

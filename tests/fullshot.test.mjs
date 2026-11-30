@@ -12,13 +12,14 @@ globalThis.OffscreenCanvas = class {
 globalThis.FileReader = class { readAsDataURL() { this.result = "data:image/png;base64,eA=="; queueMicrotask(() => this.onload()); } };
 
 /** A browser showing one page: `height` tall, in a window of 1000 x `view`, `dpr` picture pixels per CSS pixel. */
-function browser({ height, view = 500, dpr = 1, shrinkTo, leaveAt, goneAt }) {
+function browser({ height, view = 500, dpr = 1, shrinkTo, leaveAt, goneAt, escAt }) {
   const log = { shots: [], settled: [], restored: 0, waits: [] };
   let y = 0, active = true, real = height;
   globalThis.fetch = async () => ({ blob: async () => new Blob(["p"]) });
   globalThis.createImageBitmap = async () => ({ width: 1000 * dpr, height: view * dpr });
   const steps = {
     preparePage: () => ({ height, view, width: 1000, dpr }),
+    wasStopped: () => escAt !== undefined && log.shots.length >= escAt,
     scrollPage: (to) => { if (shrinkTo && to > 0) real = shrinkTo; y = Math.max(0, Math.min(to, real - view)); },
     settlePage: (first, last) => { log.settled.push([first, last]); return log.shots.length === goneAt ? null : { y }; },
     restorePage: () => { log.restored++; },
@@ -92,4 +93,13 @@ test("a page that was replaced on the way stops it", async () => {
   const b = browser({ height: 3000, goneAt: 1 });
   await assert.rejects(run(b), /page changed/);
   assert.equal(b.log.restored, 1);
+});
+
+test("Esc stops it without a picture, also during the last one, and the page is restored", async () => {
+  for (const [escAt, taken] of [[0, 0], [2, 2], [6, 6]]) {
+    const b = browser({ height: 3000, escAt });
+    assert.deepEqual(await run(b), { stopped: true });
+    assert.equal(b.log.shots.length, taken);
+    assert.equal(b.log.restored, 1);
+  }
 });

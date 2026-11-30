@@ -87,10 +87,10 @@
     "message": "Full page"
   },
   "shotFullHint": {
-    "message": "From top to bottom"
+    "message": "Top to bottom, Esc stops"
   },
   "shotBusy": {
-    "message": "Taking the whole page… Keep this tab in front."
+    "message": "Taking the whole page… Keep this tab in front. To stop, press Esc on the page."
   },
   "shotTabChanged": {
     "message": "Stopped: the tab was no longer in front"
