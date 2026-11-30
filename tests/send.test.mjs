@@ -16,7 +16,7 @@ function fakeApi(over = {}) {
   return api;
 }
 const realFetch = globalThis.fetch;
-const reply = (body, type, ok = true, headers = {}) => async () => ({ ok, headers: { get: (k) => headers[k.toLowerCase()] ?? null }, blob: async () => new Blob([body], { type }) });
+const reply = (body, type, ok = true, headers = {}) => async () => new Response(body, { status: ok ? 200 : 404, headers: { "content-type": type, ...headers } });
 const restore = () => { globalThis.fetch = realFetch; };
 
 test("a link goes to Drollery as an address, with what was typed", async () => {
@@ -167,5 +167,38 @@ test("a storage that fails does not stop a save or hide the real error", async (
   try {
     assert.equal((await sendClip(fakeApi(), media, typed, { unfinished: createUnfinished(broken) })).status, "saved");
     await assert.rejects(sendClip(failingOnce(), media, typed, { unfinished: createUnfinished(broken) }), /boom/);
+  } finally { restore(); }
+});
+
+/** An answer without a length that would go on for `chunks` pieces of 10 bytes; says how far it was read and whether it was stopped. */
+function endless(chunks) {
+  const seen = { pulled: 0, aborted: false };
+  const fetch = async (url, { signal }) => {
+    signal.addEventListener("abort", () => { seen.aborted = true; });
+    const body = new ReadableStream({ pull(c) { if (seen.pulled === chunks) return c.close(); seen.pulled++; c.enqueue(new Uint8Array(10)); } }, { highWaterMark: 0 });
+    return new Response(body, { headers: { "content-type": "video/mp4" } });
+  };
+  return { seen, fetch };
+}
+const nothingTyped = { title: "", description: "", tags: [], people: [] };
+
+test("a file that turns out too big is not read to the end, and Drollery downloads it", async () => {
+  const api = fakeApi(), { seen, fetch } = endless(1000);
+  globalThis.fetch = fetch;
+  try {
+    const r = await sendClip(api, { kind: "media", url: "https://c.example/a.mp4", pageUrl: "", pageTitle: "" }, nothingTyped, { maxBytes: 35 });
+    assert.equal(r.status, "queued");
+    assert.deepEqual(api.calls.map((c) => c[0]), ["ingest"]);
+    assert.deepEqual(seen, { pulled: 4, aborted: true });
+  } finally { restore(); }
+});
+
+test("a file of exactly the limit is uploaded whole", async () => {
+  const api = fakeApi(), { seen, fetch } = endless(4);
+  globalThis.fetch = fetch;
+  try {
+    await sendClip(api, { kind: "media", url: "https://c.example/a.mp4", pageUrl: "", pageTitle: "" }, nothingTyped, { maxBytes: 40 });
+    assert.deepEqual(api.calls[0], ["upload", "video/mp4", "a.mp4", 40]);
+    assert.equal(seen.aborted, false);
   } finally { restore(); }
 });

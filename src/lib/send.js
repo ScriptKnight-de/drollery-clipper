@@ -10,7 +10,7 @@ const BIG = 300 * 1024 * 1024;         // above this the browser does not downlo
 /**
  * draft:  { kind: "media" | "link" | "image" | "text", url, dataUrl, text, pageUrl, pageTitle }
  * fields: { title, description, tags: [], people: [id] }   (what the person typed; the description may be left empty)
- * options: { includeSource, unfinished }   (unfinished: see unfinished.js)
+ * options: { includeSource, unfinished, maxBytes }   (unfinished: see unfinished.js; maxBytes: only the tests change it)
  * Returns { status: "saved" | "duplicate" | "queued", id?, jobId? }.
  */
 export async function sendClip(api, draft, fields, options = {}) {
@@ -39,7 +39,7 @@ export async function sendClip(api, draft, fields, options = {}) {
     blob = await (await fetch(draft.dataUrl)).blob();
     name = "screenshot.png";
   } else if (draft.kind === "media") {
-    const got = await fetchFile(draft.url);
+    const got = await fetchFile(draft.url, options.maxBytes ?? BIG);
     if (!got) return queued(await api.ingest(draft.url, { ...clip, referer: draft.pageUrl || undefined }));          // the browser could not get it: Drollery downloads it itself, and is told which page it was on (image hosts often want that)
     blob = got.blob; name = got.name;
   } else throw new ApiError(t("errNothing"));
@@ -80,13 +80,32 @@ function clean(draft, fields, options) {
 }
 
 /** Download a file in the browser (with the page's cookies, which Drollery would not have). Null when that does not work. */
-async function fetchFile(url) {
+async function fetchFile(url, limit) {
+  const stop = new AbortController();
+  let got = null;
   try {
-    const res = await fetch(url, { credentials: "include", cache: "no-store" });
+    const res = await fetch(url, { credentials: "include", cache: "no-store", signal: stop.signal });
     if (!res.ok) return null;
-    if (Number(res.headers.get("content-length")) > BIG) return null;
-    const blob = await res.blob();
-    if (!/^(image|video|audio)\//.test(blob.type)) return null;          // a login page or an error page, not the file
-    return { blob, name: filenameFor(url, blob.type) };
+    if (Number(res.headers.get("content-length")) > limit) return null;
+    const type = res.headers.get("content-type") ?? "";
+    if (!/^\s*(image|video|audio)\//i.test(type)) return null;          // a login page or an error page, not the file
+    const blob = await readUpTo(res.body, limit, type);
+    if (blob) got = { blob, name: filenameFor(url, blob.type) };
+    return got;
   } catch { return null; }
+  finally { if (!got) stop.abort(); }                                    // what is not used is not downloaded to the end
+}
+
+/** The body as a Blob, or null as soon as it is longer than `limit` (not every server says the length beforehand). */
+async function readUpTo(body, limit, type) {
+  const parts = [];
+  let size = 0;
+  const reader = body.getReader();                                       // not "for await": Chrome 123 cannot loop over a body
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) return new Blob(parts, { type });
+    size += value.byteLength;
+    if (size > limit) return null;
+    parts.push(value);
+  }
 }
