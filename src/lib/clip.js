@@ -1,5 +1,6 @@
 // Small pure helpers, shared by the popup, the background script and the tests. Nothing in here touches the browser.
 import { t } from "./i18n.js";
+import { videoId, videoUrl } from "./youtube.js";
 
 /**
  * The address of the Drollery server as the user typed it, made tidy. Returns { ok, url, origin } or { ok: false, error }.
@@ -138,9 +139,27 @@ export function explainError(status, serverText = "") {
   return t("errOther", status);
 }
 
-/** What a right-click was on: media beats a link, a link beats a selection, a selection beats the page. */
+/**
+ * The YouTube video a right-click means, or "". Without this a click on a thumbnail saves the thumbnail picture, and a click
+ * on an embedded player saves the page around it.
+ */
+function clickedVideo(info, pageUrl) {
+  if (videoUrl(info.linkUrl)) return videoUrl(info.linkUrl);               // a thumbnail or a link to a video
+  if (videoUrl(info.frameUrl)) return videoUrl(info.frameUrl);             // a player embedded in another page
+  const here = videoId(pageUrl);
+  if (!here || info.linkUrl || info.selectionText?.trim()) return "";
+  const still = info.mediaType === "image" && !String(info.srcUrl).includes(`/${here}/`);          // some other picture on the page
+  return still ? "" : videoUrl(pageUrl);
+}
+
+/** What a right-click was on: a YouTube video first, then media beats a link, a link beats a selection, a selection beats the page. */
 export function draftFromMenu(info, tab) {
   const base = { pageUrl: tab?.url ?? info.pageUrl ?? "", pageTitle: tab?.title ?? "" };
+  const video = clickedVideo(info, info.pageUrl ?? base.pageUrl);
+  if (video) {
+    const title = info.linkUrl ? info.linkText ?? "" : videoId(base.pageUrl) ? base.pageTitle : "";
+    return { kind: "link", url: video, pageUrl: video, pageTitle: title };
+  }
   if (info.srcUrl && /^https?:/i.test(info.srcUrl) && ["image", "video", "audio"].includes(info.mediaType)) return { kind: "media", url: info.srcUrl, mediaKind: info.mediaType, ...base };
   if (info.linkUrl) return { kind: "link", url: info.linkUrl, ...base, pageUrl: info.linkUrl, pageTitle: info.linkText ?? "" };
   if (info.selectionText?.trim()) return { kind: "text", text: info.selectionText.trim(), ...base };

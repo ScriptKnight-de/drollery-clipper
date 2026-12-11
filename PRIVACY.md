@@ -1,6 +1,6 @@
 # Privacy policy: Drollery Clipper
 
-Browser extension for Chrome and other Chromium browsers and for Firefox. Last updated: 30 November 2026.
+Browser extension for Chrome and other Chromium browsers and for Firefox. Last updated: 11 December 2026.
 [Deutsche Fassung](#datenschutzerklärung-drollery-clipper)
 
 **The developer collects no data.** What you clip goes to your own Drollery server, the one whose address you enter. Nothing goes to
@@ -29,6 +29,8 @@ library.
   suggested title of a screenshot or text clip, and inside the picture of a text clip (its title and site name). When the browser
   cannot get a file itself, the page address is sent so that your server can download it. The option *Add the page address to the
   description* removes the address from the description only.
+- **When you save a whole YouTube playlist:** the clipper reads the video links and titles from the page, and sends each video
+  as a link clip of its own.
 
 What you clip can contain personal data, your own or other people's, for example in a screenshot or in selected text. You decide what
 you clip.
@@ -81,6 +83,9 @@ The stores you install from (Chrome Web Store, Firefox Add-ons) process data und
 for when you set it up. Access to a page's site or to all sites: optional, asked for only when you choose *Allow this site* or *Let
 the browser download files itself*.
 
+When you press *Open in Drollery*, the clipper looks through the addresses of the open tabs your browser lets it see, to reuse one
+that already shows your Drollery. This happens in your browser; those addresses are not stored or sent.
+
 ## Limited Use
 
 The use of information the extension handles complies with the
@@ -97,7 +102,7 @@ A change to what is sent is described here with a new date, and the extension as
 
 # Datenschutzerklärung: Drollery Clipper
 
-Browser-Erweiterung für Chrome und andere Chromium-Browser sowie für Firefox. Stand: 30. November 2026.
+Browser-Erweiterung für Chrome und andere Chromium-Browser sowie für Firefox. Stand: 11. Dezember 2026.
 
 **Der Entwickler erhebt keine Daten.** Was du speicherst, geht an deinen eigenen Drollery-Server, dessen Adresse du eingibst. Nichts
 geht an den Entwickler oder an einen Server des Entwicklers. Es gibt keine Analyse, kein Tracking und keine Werbung.
@@ -125,6 +130,8 @@ Bibliothek zu speichern.
   Beschreibung, als vorgeschlagener Titel eines Screenshots oder Textes und im Bild eines Textes (Titel und Name der Website). Kann
   der Browser eine Datei nicht selbst holen, wird die Seitenadresse gesendet, damit dein Server sie herunterladen kann. Die Option
   zum Ergänzen der Seitenadresse in der Beschreibung entfernt die Adresse nur aus der Beschreibung.
+- **Wenn du eine ganze YouTube-Playlist speicherst:** Der Clipper liest die Videolinks und Titel von der Seite und sendet jedes
+  Video als eigenen Link-Clip.
 
 Was du speicherst, kann personenbezogene Daten enthalten, deine oder die anderer, etwa in einem Screenshot oder in markiertem Text. Du
 entscheidest, was du speicherst.
@@ -178,6 +185,9 @@ Die Stores, aus denen du installierst (Chrome Web Store, Firefox Add-ons), verar
 Rechtsklick-Menü. `storage` und `unlimitedStorage`: der oben beschriebene Speicher, groß genug für einen Screenshot. Zugriff auf die
 Adresse deines Servers: wird beim Einrichten erfragt. Zugriff auf die Website einer Seite oder auf alle Websites: freiwillig, nur wenn
 du ihn selbst wählst.
+
+Wenn du *In Drollery öffnen* drückst, sieht der Clipper die Adressen der offenen Tabs durch, die dein Browser ihn sehen lässt, um
+einen zu nehmen, der schon dein Drollery zeigt. Das passiert in deinem Browser; diese Adressen werden weder gespeichert noch gesendet.
 
 ## Änderungen
 

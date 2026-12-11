@@ -9,10 +9,14 @@ import { latestOnly } from "../lib/suggest.js";
 import { wireTabKeys, markSelected } from "../lib/tabs.js";
 import { icon } from "../lib/icons.js";
 import { scanPage } from "../content/scan.js";
+import { scanPlaylist } from "../content/playlist.js";
+import { videoId, playlistId } from "../lib/youtube.js";
+import { sendPlaylist } from "../lib/playlist.js";
+import { openInDrollery } from "../lib/opentab.js";
 
 const $ = (id) => document.getElementById(id);
 
-const state = { s: null, api: null, mode: "link", page: null, media: [], picks: new Set(), filter: "all", hideSmall: false, draft: null, tags: [], people: [], saved: null };
+const state = { s: null, api: null, mode: "link", page: null, media: [], picks: new Set(), filter: "all", hideSmall: false, draft: null, tags: [], people: [], saved: null, playlist: [] };
 const picture = new Map();                                              // person id -> local address of the picture
 
 async function init() {
@@ -35,8 +39,10 @@ async function init() {
   $("pick-all").addEventListener("click", () => { state.media.forEach((m, i) => { if (visible(m)) state.picks.add(i); }); render(); });
   $("pick-clear").addEventListener("click", () => { state.picks.clear(); render(); });
   $("hide-small").addEventListener("change", (e) => { state.hideSmall = e.target.checked; buildGrid(); render(); });
-  $("done-open").addEventListener("click", () => { ext.tabs.create({ url: state.saved?.id ? state.api.itemUrl(state.saved.id) : state.api.base }); });
-  $("done-again").addEventListener("click", () => { if (state.draft) window.close(); else location.reload(); });
+  $("done-open").addEventListener("click", () => { openInDrollery(ext, state.api.base, state.saved?.id ? state.api.itemUrl(state.saved.id) : state.api.base); });
+  $("done-again").addEventListener("click", () => location.reload());
+  $("done-close").addEventListener("click", () => window.close());
+  $("playlist-all").addEventListener("change", render);
   renderTags(); renderPeople(); render();
 }
 
@@ -59,10 +65,28 @@ async function openPage() {
   const web = /^https?:/i.test(state.page.url);
   $("link-title").textContent = state.page.title || hostOf(state.page.url) || t("thisPage");
   $("link-url").textContent = state.page.url;
-  state.mode = state.page.selection ? "text" : state.media.length ? "media" : web ? "link" : "text";
+  await findPlaylist(tab);
+  // on a YouTube video or playlist the video is what is wanted, not the pictures around it
+  const youtube = videoId(state.page.url) || state.playlist.length;
+  state.mode = state.page.selection ? "text" : youtube ? "link" : state.media.length ? "media" : web ? "link" : "text";
   if (!web) { for (const m of ["media", "link", "shot"]) document.querySelector(`.tab[data-mode=${m}]`).disabled = true; }
   buildGrid();
 }
+
+/** A YouTube page that shows a playlist offers to send all of its videos. */
+async function findPlaylist(tab) {
+  const list = playlistId(state.page.url);
+  state.playlist = [];
+  if (list && tab?.id != null) {
+    try { state.playlist = (await ext.scripting.executeScript({ target: { tabId: tab.id }, func: scanPlaylist, args: [list] }))[0]?.result ?? []; }
+    catch { /* the page cannot be read: only the link is offered */ }
+  }
+  $("playlist").hidden = state.playlist.length < 2;
+  $("playlist-label").textContent = t("playlistAll", state.playlist.length);
+  $("playlist-all").checked = state.playlist.length > 1 && !videoId(state.page.url);          // on the list's own page it is what is meant
+}
+
+const wholePlaylist = () => !state.draft && state.mode === "link" && state.playlist.length > 1 && $("playlist-all").checked;
 
 /** Firefox (and Chrome, on some pages) only lets the clipper read a page after the person allows the site: ask, then look again. */
 async function allowSite() {
@@ -174,8 +198,9 @@ function render() {
   $("save").disabled = !ready;
   const many = mode === "media" && !draft && state.picks.size > 1;
   $("save-text").textContent = many ? t("saveMany", state.picks.size) : t(({ link: "saveLink", media: "saveToDrollery", text: "saveText", shot: "saveToDrollery" })[mode] ?? "saveToDrollery");
-  $("title").disabled = many;                                      // one title cannot fit several files: each keeps its own
-  $("title").placeholder = many ? t("titleMany") : t("titlePlaceholder");
+  if (wholePlaylist()) $("save-text").textContent = t("saveMany", state.playlist.length);
+  $("title").disabled = many || wholePlaylist();                   // one title cannot fit several files: each keeps its own
+  $("title").placeholder = many || wholePlaylist() ? t("titleMany") : t("titlePlaceholder");
   $("pick-count").textContent = state.picks.size ? t("selectedCount", state.picks.size) : "";
   $("pick-clear").hidden = state.picks.size === 0;
   document.querySelectorAll(".tile").forEach((tile) => tile.setAttribute("aria-pressed", String(state.picks.has(Number(tile.dataset.i)))));
@@ -301,7 +326,10 @@ async function save() {
   try {
     const fields = { title: $("title").value, description: $("desc").value, tags: state.tags, people: state.people.map((p) => p.id) };
     const options = { includeSource: state.s.includeSource, unfinished: createUnfinished(ext.storage.local) };
-    if (state.mode === "media" && !state.draft && state.picks.size > 1) {
+    if (wholePlaylist()) {
+      state.saved = await sendPlaylist(state.api, state.playlist, fields, options, (n, total) => { $("save-text").textContent = t("savingMany", n, total); });
+      if (state.saved.failed === state.saved.total) throw new Error(state.saved.firstError || t("somethingWrong"));
+    } else if (state.mode === "media" && !state.draft && state.picks.size > 1) {
       state.saved = await sendMany(fields, options);
     } else {
       state.saved = await sendClip(state.api, currentDraft(), fields, options);
@@ -330,6 +358,7 @@ async function sendMany(fields, options) {
 
 function finish(r) {
   $("main").hidden = true; $("done").hidden = false;
+  $("done-again").hidden = Boolean(state.draft);                     // a window made for one clip has nothing else to clip
   if (r.status === "many") {
     document.querySelector(".check").classList.remove("dup");
     $("done-title").textContent = t("doneMany", r.total);
@@ -343,7 +372,7 @@ function finish(r) {
   $("done-title").textContent = dup ? t("doneDuplicate") : r.status === "queued" ? t("doneQueued") : t("doneSaved");
   $("done-text").textContent = dup ? t("doneDuplicateText") : r.status === "queued" ? t("doneQueuedText") : t("doneSavedText");
   $("done-open").textContent = r.id ? t("openInDrollery") : t("openLibrary");
-  $("done-again").textContent = state.draft ? t("close") : t("clipAnother");
+  $("done-again").textContent = t("clipAnother");
 }
 
 function fail(e) {

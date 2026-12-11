@@ -520,5 +520,33 @@
         "content": "$4"
       }
     }
+  },
+  "menuPlaylist": {
+    "message": "Ganze Playlist speichern"
+  },
+  "playlistAll": {
+    "message": "Ganze Playlist ($N$ Videos)",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "playlistHint": {
+    "message": "Jedes Video wird ein eigener Download. YouTube lädt lange Listen stückweise: Scrolle zuerst ans Ende der Liste, um alle zu bekommen."
+  },
+  "playlistNone": {
+    "message": "Hier ist keine Playlist. Öffne die Playlist und versuche es noch einmal"
+  },
+  "playlistSent": {
+    "message": "$SENT$ von $TOTAL$ Videos an Drollery gesendet",
+    "placeholders": {
+      "sent": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
   }
 }

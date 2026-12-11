@@ -53,6 +53,10 @@
           <b id="link-title"></b>
           <span class="hint" id="link-url"></span>
         </div>
+        <div id="playlist" hidden>
+          <label class="toggle"><input type="checkbox" id="playlist-all"> <span id="playlist-label"></span></label>
+          <p class="hint" data-i18n="playlistHint">Each video becomes its own download. YouTube loads long lists bit by bit: scroll to the end of the list first to get all of them.</p>
+        </div>
         <p class="hint" data-i18n="linkHelp">Drollery downloads the video, image or gallery on this page itself. That works for most video and image sites.</p>
       </section>
 
@@ -109,6 +113,7 @@
     <div class="done-actions">
       <button class="btn primary" id="done-open" data-i18n="openInDrollery">Open in Drollery</button>
       <button class="btn" id="done-again" data-i18n="clipAnother">Clip something else</button>
+      <button class="btn" id="done-close" data-i18n="close">Close</button>
     </div>
   </section>
 </div>
