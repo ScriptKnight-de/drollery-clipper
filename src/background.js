@@ -8,8 +8,11 @@ import { t } from "./lib/i18n.js";
 import { createUnfinished } from "./lib/unfinished.js";
 import { cleanUp } from "./lib/cleanup.js";
 import { captureFullPage, toDataUrl } from "./lib/fullshot.js";
+import { playlistId } from "./lib/youtube.js";
+import { sendPlaylist } from "./lib/playlist.js";
+import { scanPlaylist } from "./content/playlist.js";
 
-const MENU_NOW = "drollery-now", MENU_MORE = "drollery-more", MENU_ROOT = "drollery";
+const MENU_NOW = "drollery-now", MENU_MORE = "drollery-more", MENU_ROOT = "drollery", MENU_LIST = "drollery-playlist";
 const ALL = ["page", "image", "video", "audio", "link", "selection"];
 
 async function buildMenus() {
@@ -17,6 +20,7 @@ async function buildMenus() {
   ext.contextMenus.create({ id: MENU_ROOT, title: "Drollery", contexts: ALL });
   ext.contextMenus.create({ id: MENU_NOW, parentId: MENU_ROOT, title: t("saveToDrollery"), contexts: ALL });
   ext.contextMenus.create({ id: MENU_MORE, parentId: MENU_ROOT, title: t("menuDetails"), contexts: ALL });
+  ext.contextMenus.create({ id: MENU_LIST, parentId: MENU_ROOT, title: t("menuPlaylist"), contexts: ALL, documentUrlPatterns: ["*://*.youtube.com/*"] });
 }
 ext.runtime.onInstalled.addListener(buildMenus);
 ext.runtime.onStartup?.addListener(buildMenus);
@@ -27,6 +31,7 @@ ext.runtime.onStartup?.addListener(tidy);
 ext.contextMenus.onClicked.addListener(async (info, tab) => {
   const s = await settings.load();
   if (!settings.configured(s)) return ext.runtime.openOptionsPage();
+  if (info.menuItemId === MENU_LIST) return savePlaylist(s, info, tab);
   const draft = draftFromMenu(info, tab);
   if (info.menuItemId === MENU_MORE) return openDraft(draft);
   await quickSave(s, draft, tab?.id);
@@ -39,6 +44,24 @@ async function quickSave(s, draft, tabId) {
     const r = await sendClip(api, draft, { tags: settings.defaultTagList(s) }, { includeSource: s.includeSource, unfinished: createUnfinished(ext.storage.local) });
     endWork(tabId);
     badge(tabId, "✓", "#1fa463", r.status === "duplicate" ? t("badgeDuplicate") : r.status === "queued" ? t("badgeQueued") : t("badgeSaved"));
+  } catch (e) {
+    endWork(tabId);
+    badge(tabId, "!", "#c43d33", e.message || t("badgeFailed"));
+  }
+}
+
+/** Every video of the playlist on this page, each as a download of its own. */
+async function savePlaylist(s, info, tab) {
+  const tabId = tab?.id;
+  startWork(tabId);
+  try {
+    const list = playlistId(info.linkUrl) || playlistId(tab?.url);
+    const videos = list ? (await ext.scripting.executeScript({ target: { tabId }, func: scanPlaylist, args: [list] }))[0]?.result ?? [] : [];
+    if (!videos.length) throw new Error(t("playlistNone"));
+    const sum = await sendPlaylist(new Drollery(s.server, s.key), videos, { tags: settings.defaultTagList(s) }, { includeSource: s.includeSource });
+    if (sum.failed === sum.total) throw new Error(sum.firstError);
+    endWork(tabId);
+    badge(tabId, sum.failed ? "!" : "✓", sum.failed ? "#c43d33" : "#1fa463", t("playlistSent", sum.total - sum.failed, sum.total));
   } catch (e) {
     endWork(tabId);
     badge(tabId, "!", "#c43d33", e.message || t("badgeFailed"));
