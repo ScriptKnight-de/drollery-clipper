@@ -10,6 +10,9 @@ A browser extension for **Chrome** (and other Chromium browsers) and **Firefox**
 - **A screenshot**: the visible part of the page, an area you drag, or the full page from top to bottom (a scrollshot).
 - **Selected text**: saved as a card picture, with the full text and its source in the description.
 
+After saving, **Open in Drollery** goes to the tab where your Drollery is already open, and only opens a new one when there is none.
+On your phone there is the same for Android: [Drollery for Android](https://github.com/ScriptKnight-de/drollery-android).
+
 It speaks **English and German** (one package: the browser's own language decides) and takes its colours from the browser's light or
 dark setting, in plain greys with no accent colour.
 
@@ -18,16 +21,16 @@ type. Everything is sent straight to your own server with an API key; there is n
 
 ## Use
 
-1. In Drollery open **Settings › API keys** and make a key for this browser.
+1. In Drollery open **Settings > API keys** and make a key for this browser.
 2. Install the extension (below), open its **options** and enter the address of your Drollery and the key. Read what is sent, tick
    your agreement and save; nothing is sent without it. The browser asks once for permission to talk to that address. The server must
    use `https://`; plain `http://` works only for an address clearly in your own network. An address typed without either gets
    `https://`, or `http://` when it is local.
 3. Click the toolbar button on a page, or right-click an image, video, sound, link, selected text or the page and choose
-   **Drollery › Save to Drollery** (saves at once, with your default tags) or **Clip with details…**.
+   **Drollery > Save to Drollery** (saves at once, with your default tags) or **Clip with details...**.
 
-It needs a Drollery newer than 0.9.0: the lists of tags and people, the people field and the extra fields on a link are part
-of its API from the release after that (see `docs/api.md` in Drollery).
+It needs Drollery 0.10 or newer: the lists of tags and people, the people field and the extra fields on a link are part of
+its API from that release on (see `docs/api.md` in Drollery).
 
 ### Privacy
 
@@ -51,7 +54,11 @@ at the end. Some limits:
 
 ## Install
 
-Build it first (Node 20 or newer, nothing to install):
+**Download** the file for your browser from the releases page ([GitHub](https://github.com/ScriptKnight-de/drollery-clipper/releases)
+or [Forgejo](https://forgejo.scriptknight.de/scriptknight/drollery-clipper/releases)): the `.crx` for Chrome, Edge and Brave, the
+`.xpi` for Firefox, or the `.zip` for the Chrome Web Store (see the table below). The steps for each browser follow after it.
+
+**Or build it yourself** (Node 20 or newer, nothing to install):
 
 ```sh
 npm run build        # dist/chrome and dist/firefox, and one package for each browser
@@ -104,7 +111,8 @@ Releases are made by hand; there is no CI. With `X.Y.Z` the new version:
 1. Put `X.Y.Z` in `package.json` and in `src/manifest.json` (a test fails when they differ).
 2. `npm test && npm run build`. The three files of this version are now in `dist/`. The build prints the extension id: it must be the
    same as in earlier releases, another id means another signing key was used.
-3. Commit, tag the commit `vX.Y.Z` and publish the three files with the release.
+3. Commit, tag the commit `vX.Y.Z`, and publish the three files with the release on **both Forgejo and GitHub**. GitHub's copy of
+   `main` and the tags follows Forgejo's a few minutes later: check that the tag is there before making the release on GitHub.
 
 **The signing key** decides the extension's id. Back it up and never commit it: a different key makes every later `.crx` a different
 extension. `CLIPPER_CRX_KEY` points the build at the key file to use.
