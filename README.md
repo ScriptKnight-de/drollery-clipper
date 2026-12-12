@@ -118,3 +118,10 @@ Releases are made by hand; there is no CI. With `X.Y.Z` the new version:
 extension. `CLIPPER_CRX_KEY` points the build at the key file to use.
 
 MIT licensed, see [LICENSE](LICENSE).
+
+---
+
+<p align="center">
+  <sub>Free and open source. If it saves you time, you can say thanks on Ko-fi.</sub><br>
+  <a href="https://ko-fi.com/scriptknight"><img src="docs/kofi_logo.png" alt="Support me on Ko-fi" height="36"></a>
+</p>
