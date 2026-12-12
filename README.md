@@ -10,6 +10,26 @@ A browser extension for **Chrome** (and other Chromium browsers) and **Firefox**
 - **A screenshot**: the visible part of the page, an area you drag, or the full page from top to bottom (a scrollshot).
 - **Selected text**: saved as a card picture, with the full text and its source in the description.
 
+<table>
+  <tr>
+    <td width="50%" align="center" valign="top"><img src="docs/screenshots/01-media-selected.png" alt="The Media tab with three of nine found files selected and the button Save 3 to Drollery" width="360"></td>
+    <td width="50%" align="center" valign="top"><img src="docs/screenshots/03-screenshot-tab.png" alt="The Screenshot tab with the choices Visible part, Select an area and Full page" width="360"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Pick one or several files found on the page</sub></td>
+    <td align="center"><sub>Three kinds of screenshot</sub></td>
+  </tr>
+</table>
+
+Selected text, and the card it is saved as:
+
+<table>
+  <tr>
+    <td width="40%" align="center"><img src="docs/screenshots/04-text-tab.png" alt="The Text tab holding a sentence selected on the page" width="300"></td>
+    <td width="60%" align="center"><img src="docs/screenshots/04b-text-card.png" alt="The saved card: the sentence in large type, with the page title and host below" width="440"></td>
+  </tr>
+</table>
+
 After saving, **Open in Drollery** goes to the tab where your Drollery is already open, and only opens a new one when there is none.
 On your phone there is the same for Android: [Drollery for Android](https://github.com/ScriptKnight-de/drollery-android).
 
@@ -32,6 +52,10 @@ type. Everything is sent straight to your own server with an API key; there is n
 It needs Drollery 0.10 or newer: the lists of tags and people, the people field and the extra fields on a link are part of
 its API from that release on (see `docs/api.md` in Drollery).
 
+<p align="center">
+  <img src="docs/screenshots/06-options-full.png" alt="The options page: server address, hidden API key, the box What is sent, and where with the agreement, and the clipping settings" width="520">
+</p>
+
 ### Privacy
 
 **The developer collects no data:** what you clip goes to your own Drollery and nowhere else of the developer's. There is no
@@ -51,6 +75,12 @@ at the end. Some limits:
   page was cut.
 - It scrolls the page itself, not a scrolling box inside it (as in many web apps); there you get the visible part, and the window says so.
 - Sideways it takes what fits on the screen.
+
+The picture then opens in a window of its own, where you add the details before saving:
+
+<p align="center">
+  <img src="docs/screenshots/02-fullpage-window.png" alt="The window for a full-page screenshot, with a preview, title, description, tags and a people suggestion" width="400">
+</p>
 
 ## Install
 
