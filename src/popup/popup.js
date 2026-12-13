@@ -74,6 +74,7 @@ async function openPage() {
   const youtube = videoId(state.page.url) || state.playlist.length;
   state.mode = state.page.selection ? "text" : youtube ? "link" : state.media.length ? "media" : web ? "link" : "text";
   if (!web) { for (const m of ["media", "link", "shot"]) document.querySelector(`.tab[data-mode=${m}]`).disabled = true; }
+  buildFilters();
   buildGrid();
 }
 
