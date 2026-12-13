@@ -7,9 +7,14 @@ export class ApiError extends Error {
 }
 
 export class Drollery {
-  constructor(server, key) { this.base = server.replace(/\/+$/, ""); this.key = key; }
+  /** `allowed` is asked before every request, so that taking the agreement back also stops windows that are already open. */
+  constructor(server, key, { allowed } = {}) { this.base = server.replace(/\/+$/, ""); this.key = key; this.allowed = allowed; }
+
+  /** Throws when nothing may be sent any more. */
+  async check() { if (this.allowed && !(await this.allowed())) throw new ApiError(t("errWithdrawn")); }
 
   async #call(path, { method = "GET", json, body, timeout = 30000 } = {}) {
+    await this.check();
     const headers = { Authorization: `Bearer ${this.key}`, Accept: "application/json" };
     if (json !== undefined) { headers["Content-Type"] = "application/json"; body = JSON.stringify(json); }
     const ctl = new AbortController();
@@ -46,6 +51,7 @@ export class Drollery {
   async picture(path) {
     if (!path) return null;
     try {
+      await this.check();
       const res = await fetch(this.base + path, { headers: { Authorization: `Bearer ${this.key}` }, credentials: "omit" });
       return res.ok ? URL.createObjectURL(await res.blob()) : null;
     } catch { return null; }

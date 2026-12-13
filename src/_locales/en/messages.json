@@ -402,6 +402,9 @@
   "errUnreachable": {
     "message": "Cannot reach Drollery. Check the address and your connection"
   },
+  "errWithdrawn": {
+    "message": "Your agreement was withdrawn or the connection changed. Nothing is sent. Open the clipper again"
+  },
   "errNothing": {
     "message": "Nothing to send"
   },

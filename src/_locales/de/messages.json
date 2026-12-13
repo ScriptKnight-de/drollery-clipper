@@ -402,6 +402,9 @@
   "errUnreachable": {
     "message": "Drollery ist nicht erreichbar. Prüfe die Adresse und deine Verbindung"
   },
+  "errWithdrawn": {
+    "message": "Die Zustimmung wurde zurückgenommen oder die Verbindung geändert. Es wird nichts gesendet. Öffne den Clipper neu"
+  },
   "errNothing": {
     "message": "Nichts zu senden"
   },

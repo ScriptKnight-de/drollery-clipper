@@ -37,8 +37,10 @@ ext.contextMenus.onClicked.addListener(async (info, tab) => {
   await quickSave(s, draft, tab?.id);
 });
 
+const client = (s) => new Drollery(s.server, s.key, { allowed: () => settings.stillAllowed(s) });
+
 async function quickSave(s, draft, tabId) {
-  const api = new Drollery(s.server, s.key);
+  const api = client(s);
   startWork(tabId);                                                     // at once: a big file can take minutes
   try {
     const r = await sendClip(api, draft, { tags: settings.defaultTagList(s) }, { includeSource: s.includeSource, unfinished: createUnfinished(ext.storage.local) });
@@ -58,7 +60,7 @@ async function savePlaylist(s, info, tab) {
     const list = playlistId(info.linkUrl) || playlistId(tab?.url);
     const videos = list ? (await ext.scripting.executeScript({ target: { tabId }, func: scanPlaylist, args: [list] }))[0]?.result ?? [] : [];
     if (!videos.length) throw new Error(t("playlistNone"));
-    const sum = await sendPlaylist(new Drollery(s.server, s.key), videos, { tags: settings.defaultTagList(s) }, { includeSource: s.includeSource });
+    const sum = await sendPlaylist(client(s), videos, { tags: settings.defaultTagList(s) }, { includeSource: s.includeSource });
     if (sum.failed === sum.total) throw new Error(sum.firstError);
     endWork(tabId);
     badge(tabId, sum.failed ? "!" : "✓", sum.failed ? "#c43d33" : "#1fa463", t("playlistSent", sum.total - sum.failed, sum.total));

@@ -23,6 +23,12 @@ export function configured(s) {
   return Boolean(s.consent === CONSENT_VERSION && s.server && s.key && normalizeServer(s.server).ok);
 }
 
+/** True while the stored settings still allow sending to the server and with the key that `s` was read with. */
+export async function stillAllowed(s) {
+  const now = await load();
+  return configured(now) && now.server === s.server && now.key === s.key;
+}
+
 export function defaultTagList(s) {
   return parseTags(s.defaultTags);
 }

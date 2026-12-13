@@ -2,6 +2,7 @@ import "./english.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { sendClip } from "../src/lib/send.js";
+import { Drollery } from "../src/lib/api.js";
 import { createUnfinished } from "../src/lib/unfinished.js";
 
 function fakeApi(over = {}) {
@@ -201,4 +202,20 @@ test("a file of exactly the limit is uploaded whole", async () => {
     assert.deepEqual(api.calls[0], ["upload", "video/mp4", "a.mp4", 40]);
     assert.equal(seen.aborted, false);
   } finally { restore(); }
+});
+
+test("once the agreement is taken back nothing more is sent or fetched, also by a client that is already there", async () => {
+  let agreed = true;
+  const api = new Drollery("https://lib.example.org", "k", { allowed: async () => agreed });
+  const real = globalThis.fetch, asked = [];
+  globalThis.fetch = async (url) => { asked.push(url); return new Response(JSON.stringify({ job_id: 1 }), { headers: { "content-type": "application/json" } }); };
+  try {
+    await sendClip(api, { kind: "link", url: "https://v.example/1" }, {});
+    agreed = false;
+    await assert.rejects(sendClip(api, { kind: "link", url: "https://v.example/2" }, {}), /withdrawn/);
+    await assert.rejects(sendClip(api, { kind: "media", url: "https://p.example/a.png" }, {}), /withdrawn/);
+    await assert.rejects(api.tags("a"), /withdrawn/);
+    assert.equal(await api.picture("/p/1"), null);
+    assert.equal(asked.length, 1);
+  } finally { globalThis.fetch = real; }
 });

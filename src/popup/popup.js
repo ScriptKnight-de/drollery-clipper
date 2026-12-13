@@ -25,7 +25,7 @@ async function init() {
   $("open-options").addEventListener("click", () => { ext.runtime.openOptionsPage(); });
   $("setup-go").addEventListener("click", () => { ext.runtime.openOptionsPage(); window.close(); });
   if (!settings.configured(state.s)) { $("setup").hidden = false; return; }
-  state.api = new Drollery(state.s.server, state.s.key);
+  state.api = new Drollery(state.s.server, state.s.key, { allowed: () => settings.stillAllowed(state.s) });
   $("main").hidden = false;
   state.tags = settings.defaultTagList(state.s);
   state.api.me().then((me) => { $("who").textContent = me.username ? t("signedInAs", me.username) : t("connected"); }, (e) => { $("who").textContent = e.message; $("who").style.color = "var(--bad)"; });

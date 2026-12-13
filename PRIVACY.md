@@ -1,6 +1,6 @@
 # Privacy policy: Drollery Clipper
 
-Browser extension for Chrome and other Chromium browsers and for Firefox. Last updated: 11 December 2026.
+Browser extension for Chrome and other Chromium browsers and for Firefox. Last updated: 13 December 2026.
 [Deutsche Fassung](#datenschutzerklärung-drollery-clipper)
 
 **The developer collects no data.** What you clip goes to your own Drollery server, the one whose address you enter. Nothing goes to
@@ -64,7 +64,8 @@ only, so that you can revoke it in Drollery on its own.
 
 ## Your choices and rights
 
-- **Stop all sending:** untick the agreement on the options page. It takes effect at once. Your saved address and key stay until you
+- **Stop all sending:** untick the agreement on the options page. From that moment nothing new is sent, also not from clipper windows that are already
+  open; a file that is being uploaded just then is finished. Your saved address and key stay until you
   change them or remove the extension.
 - **Delete what is in the browser:** remove the extension. To make the key useless, revoke it in Drollery.
 - **Delete what you clipped:** do that on your Drollery server, or ask whoever runs it.
@@ -102,7 +103,7 @@ A change to what is sent is described here with a new date, and the extension as
 
 # Datenschutzerklärung: Drollery Clipper
 
-Browser-Erweiterung für Chrome und andere Chromium-Browser sowie für Firefox. Stand: 11. Dezember 2026.
+Browser-Erweiterung für Chrome und andere Chromium-Browser sowie für Firefox. Stand: 13. Dezember 2026.
 
 **Der Entwickler erhebt keine Daten.** Was du speicherst, geht an deinen eigenen Drollery-Server, dessen Adresse du eingibst. Nichts
 geht an den Entwickler oder an einen Server des Entwicklers. Es gibt keine Analyse, kein Tracking und keine Werbung.
@@ -167,7 +168,8 @@ diesen Browser, damit du ihn in Drollery einzeln widerrufen kannst.
 
 ## Deine Wahl und deine Rechte
 
-- **Alles Senden beenden:** Entferne auf der Optionsseite den Haken der Zustimmung. Das gilt sofort. Adresse und Schlüssel bleiben
+- **Alles Senden beenden:** Entferne auf der Optionsseite den Haken der Zustimmung. Ab diesem Moment wird nichts Neues gesendet, auch nicht aus bereits geöffneten
+  Clipper-Fenstern; eine gerade laufende Übertragung einer Datei wird noch abgeschlossen. Adresse und Schlüssel bleiben
   gespeichert, bis du sie änderst oder die Erweiterung entfernst.
 - **Daten im Browser löschen:** Entferne die Erweiterung. Um den Schlüssel unbrauchbar zu machen, widerrufe ihn in Drollery.
 - **Gespeicherte Clips löschen:** auf deinem Drollery-Server, oder bitte dessen Betreiber darum.

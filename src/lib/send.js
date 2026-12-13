@@ -39,6 +39,7 @@ export async function sendClip(api, draft, fields, options = {}) {
     blob = await (await fetch(draft.dataUrl)).blob();
     name = "screenshot.png";
   } else if (draft.kind === "media") {
+    await api.check?.();                                                   // the download goes past the client: ask here too
     const got = await fetchFile(draft.url, options.maxBytes ?? BIG);
     if (!got) return queued(await api.ingest(draft.url, { ...clip, referer: draft.pageUrl || undefined }));          // the browser could not get it: Drollery downloads it itself, and is told which page it was on (image hosts often want that)
     blob = got.blob; name = got.name;
