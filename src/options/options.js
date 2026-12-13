@@ -21,6 +21,7 @@ const ALL_SITES = { origins: ["http://*/*", "https://*/*"] };
     say(t("consentWithdrawn"));
   });
 
+  showShortcut();
   warn();
   let typing;
   $("server").addEventListener("input", () => { clearTimeout(typing); typing = setTimeout(warn, 600); });          // not at every letter
@@ -39,6 +40,12 @@ const ALL_SITES = { origins: ["http://*/*", "https://*/*"] };
     else await ext.permissions.remove(ALL_SITES);
   });
 })();
+
+/** The key the browser really gave the toolbar button: it assigns none when another extension has the suggested one. */
+async function showShortcut() {
+  const command = (await ext.commands?.getAll?.())?.find((c) => c.name === "_execute_action");
+  $("shortcut").textContent = command?.shortcut ? t("shortcutIs", command.shortcut) : t("shortcutNone");
+}
 
 /** The region stays on the page and only its content changes, so that screen readers announce it. */
 function warn() {

@@ -46,8 +46,10 @@ type. Everything is sent straight to your own server with an API key; there is n
    your agreement and save; nothing is sent without it. The browser asks once for permission to talk to that address. The server must
    use `https://`; plain `http://` works only for an address clearly in your own network. An address typed without either gets
    `https://`, or `http://` when it is local.
-3. Click the toolbar button on a page, or right-click an image, video, sound, link, selected text or the page and choose
+3. Click the toolbar button on a page (or press **Alt+Shift+D**), or right-click an image, video, sound, link, selected text or the page and choose
    **Drollery > Save to Drollery** (saves at once, with your default tags) or **Clip with details...**.
+   Several files or a playlist are sent in the background: you can close the popup, the toolbar button shows how far it is, and
+   reopening the popup gives you a **Stop** button.
 
 It needs Drollery 0.10 or newer: the lists of tags and people, the people field and the extra fields on a link are part of
 its API from that release on (see `docs/api.md` in Drollery).

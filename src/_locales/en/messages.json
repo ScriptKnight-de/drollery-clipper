@@ -425,6 +425,20 @@
       }
     }
   },
+  "howKey": {
+    "message": "Keyboard"
+  },
+  "shortcutIs": {
+    "message": "$KEY$ opens the clipper. You can change it in the browser’s settings for extension shortcuts.",
+    "placeholders": {
+      "key": {
+        "content": "$1"
+      }
+    }
+  },
+  "shortcutNone": {
+    "message": "No shortcut is set. You can choose one in the browser’s settings for extension shortcuts."
+  },
   "errNothing": {
     "message": "Nothing to send"
   },

@@ -11,6 +11,7 @@
     "default_popup": "popup/popup.html",
     "default_icon": { "16": "icons/icon-16.png", "32": "icons/icon-32.png" }
   },
+  "commands": { "_execute_action": { "suggested_key": { "default": "Alt+Shift+D" } } },
   "options_ui": { "page": "options/options.html", "open_in_tab": true },
   "permissions": ["activeTab", "scripting", "contextMenus", "storage", "unlimitedStorage"],
   "optional_host_permissions": ["http://*/*", "https://*/*"]

@@ -425,6 +425,20 @@
       }
     }
   },
+  "howKey": {
+    "message": "Tastatur"
+  },
+  "shortcutIs": {
+    "message": "$KEY$ öffnet den Clipper. Du kannst das in den Browser-Einstellungen für Tastenkürzel von Erweiterungen ändern.",
+    "placeholders": {
+      "key": {
+        "content": "$1"
+      }
+    }
+  },
+  "shortcutNone": {
+    "message": "Es ist kein Tastenkürzel gesetzt. Du kannst eines in den Browser-Einstellungen für Tastenkürzel von Erweiterungen wählen."
+  },
   "errNothing": {
     "message": "Nichts zu senden"
   },
