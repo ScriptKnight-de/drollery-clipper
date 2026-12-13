@@ -315,6 +315,9 @@
   "consentSites": {
     "message": "Um eine Datei zu holen, lädt dein Browser sie unter Umständen mit deiner Anmeldung von ihrer Website herunter."
   },
+  "consentThumbs": {
+    "message": "Für Vorschaubilder lädt dein Browser Bilder von den Adressen, die die Seite nennt, auch ein Vorschaubild, das die Seite selbst nicht geladen hatte. Diese Server sehen deine IP-Adresse."
+  },
   "consentAgree": {
     "message": "Ich bin einverstanden, dass diese Daten wie beschrieben gesendet werden"
   },
