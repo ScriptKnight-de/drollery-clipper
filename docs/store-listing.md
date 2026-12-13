@@ -57,6 +57,8 @@ Paste into the store's private reviewer field and fill in the blanks there only.
 > 1. Open the extension's options, enter both, read "What is sent, and where", tick the box and press Save.
 > 2. Open any page with pictures, click the toolbar button, pick a picture and save it.
 > 3. Try the Link, Screenshot (Visible part, Select an area, Full page) and Text tabs, and the right-click menu.
+> 4. On YouTube the extension only collects video links (one video, or those of a playlist page) and sends them to the server. It
+>    downloads no video itself.
 
 For the test server use an installation with only sample content, reachable over HTTPS, with an account and key made for the review.
 Revoke the key afterwards.

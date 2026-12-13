@@ -23,6 +23,7 @@ The extension does not work on its own. You need a Drollery server newer than ve
 WHAT YOU CAN SAVE
 • Pictures, videos and sounds on a page: pick one or several from the Media tab, filter them by kind and hide small pictures.
 • A link: your Drollery downloads the video, picture or gallery behind it. This works for many sites, not all.
+• YouTube: right-click a video or its thumbnail to save it, or send a whole playlist. The extension only collects the video links and sends them to your Drollery, which does the downloading. It downloads no YouTube video itself.
 • A screenshot: the visible part, an area you drag, or the full page from top to bottom.
 • Selected text: saved as a picture card, with the text and its source in the description.
 
@@ -71,6 +72,7 @@ Die Erweiterung funktioniert nicht allein. Du brauchst einen Drollery-Server, ne
 WAS DU SPEICHERN KANNST
 • Bilder, Videos und Töne einer Seite: Wähle im Tab „Medien“ eines oder mehrere, filtere nach Art und blende kleine Bilder aus.
 • Einen Link: Dein Drollery lädt das Video, das Bild oder die Galerie dahinter herunter. Das klappt bei vielen Websites, nicht bei allen.
+• YouTube: Rechtsklick auf ein Video oder sein Vorschaubild, um es zu speichern, oder eine ganze Playlist senden. Die Erweiterung sammelt nur die Videolinks und sendet sie an dein Drollery, das das Herunterladen übernimmt. Sie selbst lädt kein YouTube-Video herunter.
 • Einen Screenshot: den sichtbaren Bereich, einen gewählten Bereich oder die ganze Seite von oben bis unten.
 • Markierten Text: als Bildkarte gespeichert, mit Text und Quelle in der Beschreibung.
 
