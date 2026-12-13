@@ -301,7 +301,7 @@
     "message": "Was wohin gesendet wird"
   },
   "consentIntro": {
-    "message": "Alles geht an die Drollery-Adresse, die du oben eingibst. Der Entwickler dieser Erweiterung erhält nichts davon."
+    "message": "Alles, was du speicherst, geht an die Drollery-Adresse, die du oben eingibst. Der Entwickler dieser Erweiterung erhält nichts davon."
   },
   "consentKey": {
     "message": "Deinen API-Schlüssel, bei jeder Anfrage, um dich anzumelden."
