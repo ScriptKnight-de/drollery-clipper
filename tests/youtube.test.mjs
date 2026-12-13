@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { videoId, videoUrl, playlistId } from "../src/lib/youtube.js";
 import { draftFromMenu } from "../src/lib/clip.js";
-import { sendPlaylist } from "../src/lib/playlist.js";
+import { runBatch, playlistDrafts } from "../src/lib/batch.js";
 import { openInDrollery } from "../src/lib/opentab.js";
 
 const V = "dQw4w9WgXcQ", WATCH = `https://www.youtube.com/watch?v=${V}`;
@@ -48,9 +48,9 @@ test("a playlist is sent video by video, and one that fails does not stop the re
   const api = { ingest: async (url, clip) => { if (url.endsWith("b")) throw new Error("no"); sent.push([url, clip]); return { job_id: 1 }; } };
   const videos = ["a", "b", "c"].map((x) => ({ url: `https://www.youtube.com/watch?v=aaaaaaaaaa${x}`, title: x }));
   const seen = [];
-  const sum = await sendPlaylist(api, videos, { title: "ignored", tags: ["music"] }, {}, (n) => seen.push(n));
+  const sum = await runBatch(api, playlistDrafts(videos), { title: "ignored", tags: ["music"] }, {}, { progress: (s) => seen.push(s.queued + s.failed) });
   assert.deepEqual([sum.total, sum.queued, sum.failed, sum.firstError], [3, 2, 1, "no"]);
-  assert.deepEqual(seen, [1, 2, 3]);
+  assert.deepEqual(seen, [0, 1, 2, 3]);
   assert.deepEqual(sent.map(([, c]) => [c.title, c.tags]), [["", ["music"]], ["", ["music"]]]);
 });
 

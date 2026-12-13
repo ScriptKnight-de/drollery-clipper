@@ -405,6 +405,23 @@
   "errWithdrawn": {
     "message": "Die Zustimmung wurde zurückgenommen oder die Verbindung geändert. Es wird nichts gesendet. Öffne den Clipper neu"
   },
+  "batchHint": {
+    "message": "Du kannst dieses Fenster schließen. Die Schaltfläche in der Symbolleiste zeigt, wie weit es ist."
+  },
+  "batchStop": {
+    "message": "Anhalten"
+  },
+  "batchBusy": {
+    "message": "Es werden noch mehrere Dateien gesendet. Warte, bis sie fertig sind, oder halte sie an"
+  },
+  "batchSkipped": {
+    "message": "$N$ nicht gesendet.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
   "errNothing": {
     "message": "Nichts zu senden"
   },
@@ -500,7 +517,7 @@
     "message": "Auswahl aufheben"
   },
   "doneMany": {
-    "message": "$N$ Clips gesendet",
+    "message": "Clips gesendet: $N$",
     "placeholders": {
       "n": {
         "content": "$1"
@@ -540,16 +557,5 @@
   },
   "playlistNone": {
     "message": "Hier ist keine Playlist. Öffne die Playlist und versuche es noch einmal"
-  },
-  "playlistSent": {
-    "message": "$SENT$ von $TOTAL$ Videos an Drollery gesendet",
-    "placeholders": {
-      "sent": {
-        "content": "$1"
-      },
-      "total": {
-        "content": "$2"
-      }
-    }
   }
 }

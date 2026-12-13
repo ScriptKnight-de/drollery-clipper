@@ -405,6 +405,23 @@
   "errWithdrawn": {
     "message": "Your agreement was withdrawn or the connection changed. Nothing is sent. Open the clipper again"
   },
+  "batchHint": {
+    "message": "You can close this window. The toolbar button shows how far it is."
+  },
+  "batchStop": {
+    "message": "Stop"
+  },
+  "batchBusy": {
+    "message": "Several files are still being sent. Wait for them to finish or stop them"
+  },
+  "batchSkipped": {
+    "message": "$N$ not sent.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
   "errNothing": {
     "message": "Nothing to send"
   },
@@ -500,7 +517,7 @@
     "message": "Clear selection"
   },
   "doneMany": {
-    "message": "$N$ clips sent",
+    "message": "Clips sent: $N$",
     "placeholders": {
       "n": {
         "content": "$1"
@@ -540,16 +557,5 @@
   },
   "playlistNone": {
     "message": "No playlist found here. Open the playlist and try again"
-  },
-  "playlistSent": {
-    "message": "$SENT$ of $TOTAL$ videos sent to Drollery",
-    "placeholders": {
-      "sent": {
-        "content": "$1"
-      },
-      "total": {
-        "content": "$2"
-      }
-    }
   }
 }

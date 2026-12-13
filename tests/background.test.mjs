@@ -90,3 +90,46 @@ test("a one-click save shows at once that it is working, until the last of them 
     assert.equal(badges.at(-1), "");
   } finally { globalThis.fetch = realFetch; }
 });
+
+test("several files are sent by the background script; Stop and a withdrawn agreement leave the rest out; a restart says so", async () => {
+  for (const k of Object.keys(local)) delete local[k];
+  for (const k of Object.keys(session)) delete session[k];
+  local.settings = { server: "https://lib.example.org", key: "k", consent: 1 };
+  await start();
+  const answers = [], sent = [], realFetch = globalThis.fetch;
+  globalThis.fetch = (url, init) => new Promise((resolve) => { sent.push(JSON.parse(init.body).url); answers.push(() => resolve(new Response(JSON.stringify({ job_id: 1 }), { headers: { "content-type": "application/json" } }))); });
+  const settle = async () => { for (let i = 0; i < 30; i++) await new Promise((r) => setImmediate(r)); };
+  const drafts = ["a", "b", "c"].map((x) => ({ kind: "link", url: `https://v.example/${x}` }));
+  const status = async () => (await send({ type: "batch-status" })).batch;
+  const begin = () => send({ type: "batch-start", drafts, fields: {} });
+  try {
+    assert.deepEqual(await begin(), { ok: true });                        // answered while the first is still on its way
+    await settle();
+    assert.equal((await begin()).ok, false);                              // one batch at a time
+    answers.shift()(); await settle();
+    assert.deepEqual([(await status()).running, (await status()).sum.queued], [true, 1]);
+    await send({ type: "batch-stop" });
+    answers.shift()(); await settle();
+    let now = await status();
+    assert.deepEqual([now.running, now.sum.queued, now.sum.skipped, sent.length], [false, 2, 1, 2]);
+    assert.equal(badges.at(-1), "!");
+    await send({ type: "batch-seen" });
+    assert.equal(await status(), null);
+
+    sent.length = 0; answers.length = 0;
+    await begin(); await settle();
+    local.settings = { ...local.settings, consent: 0 };                   // withdrawn while the first is on its way
+    answers.shift()(); await settle();
+    now = await status();
+    assert.deepEqual([now.running, now.sum.queued, now.sum.skipped, sent.length], [false, 1, 2, 1]);
+    await send({ type: "batch-seen" });
+
+    local.settings = { ...local.settings, consent: 1 };
+    await begin(); await settle();
+    await start();                                                        // the browser stopped the script in the middle
+    await settle();
+    now = await status();
+    assert.deepEqual([now.running, now.sum.skipped], [false, 3]);
+    while (answers.length) { answers.shift()(); await settle(); }        // let the cut-off one run out, or its timer keeps Node open
+  } finally { globalThis.fetch = realFetch; }
+});

@@ -127,7 +127,7 @@ src/popup/             the toolbar popup (also opened as a window for screenshot
 src/options/           connection and clipping settings
 src/content/           scan.js (a function the popup injects) reads the page when the popup opens, region.js is the drag overlay,
                        fullpage.js scrolls and tidies the page for a full-page screenshot, playlist.js reads a playlist's videos
-src/lib/               api (Drollery's HTTP API), send (one clip), unfinished (uploads still waiting for their details), suggest (searching while you type), tabs (the keyboard for the popup's tabs), icons, clip (pure helpers), textcard (text as a picture), cleanup (leftovers at browser start), fullshot (the full-page screenshot), youtube (telling video and playlist addresses apart), playlist (a playlist sent video by video), opentab (reusing an open Drollery tab), settings
+src/lib/               api (Drollery's HTTP API), send (one clip), unfinished (uploads still waiting for their details), suggest (searching while you type), tabs (the keyboard for the popup's tabs), icons, clip (pure helpers), textcard (text as a picture), cleanup (leftovers at browser start), fullshot (the full-page screenshot), youtube (telling video and playlist addresses apart), batch (several clips, one after the other), batchjob (that batch as the background script runs it), opentab (reusing an open Drollery tab), settings
 ```
 
 `tests/` holds the unit tests (`node --test`): the helpers, how a clip is sent (with a fake Drollery), that an area screenshot outlives a restart of the background script, that both builds (made in a temporary folder, `dist/` is left alone) are

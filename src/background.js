@@ -9,7 +9,8 @@ import { createUnfinished } from "./lib/unfinished.js";
 import { cleanUp } from "./lib/cleanup.js";
 import { captureFullPage, toDataUrl } from "./lib/fullshot.js";
 import { playlistId } from "./lib/youtube.js";
-import { sendPlaylist } from "./lib/playlist.js";
+import { playlistDrafts } from "./lib/batch.js";
+import { createBatchJob } from "./lib/batchjob.js";
 import { scanPlaylist } from "./content/playlist.js";
 
 const MENU_NOW = "drollery-now", MENU_MORE = "drollery-more", MENU_ROOT = "drollery", MENU_LIST = "drollery-playlist";
@@ -55,19 +56,36 @@ async function quickSave(s, draft, tabId) {
 /** Every video of the playlist on this page, each as a download of its own. */
 async function savePlaylist(s, info, tab) {
   const tabId = tab?.id;
-  startWork(tabId);
   try {
     const list = playlistId(info.linkUrl) || playlistId(tab?.url);
     const videos = list ? (await ext.scripting.executeScript({ target: { tabId }, func: scanPlaylist, args: [list] }))[0]?.result ?? [] : [];
     if (!videos.length) throw new Error(t("playlistNone"));
-    const sum = await sendPlaylist(client(s), videos, { tags: settings.defaultTagList(s) }, { includeSource: s.includeSource });
-    if (sum.failed === sum.total) throw new Error(sum.firstError);
-    endWork(tabId);
-    badge(tabId, sum.failed ? "!" : "✓", sum.failed ? "#c43d33" : "#1fa463", t("playlistSent", sum.total - sum.failed, sum.total));
+    await startBatch(s, playlistDrafts(videos), { tags: settings.defaultTagList(s) });
   } catch (e) {
-    endWork(tabId);
     badge(tabId, "!", "#c43d33", e.message || t("badgeFailed"));
   }
+}
+
+// ---- several clips at once: they are sent from here, so that they go on when the popup closes ----
+// The button for all tabs shows how far it is, and then the result until the popup has shown it.
+function showBatch(record) {
+  if (!record) return paint(undefined, "", null, t("actionTitle"));
+  const { sum, running } = record;
+  const done = sum.saved + sum.duplicate + sum.queued + sum.failed;
+  if (running) {
+    const short = `${done}/${sum.total}`;
+    return paint(undefined, short.length <= 4 ? short : `${Math.round((done / sum.total) * 100)}%`, "#5c5c61", `Drollery: ${t("savingMany", done, sum.total)}`);
+  }
+  const bad = sum.failed || sum.skipped;
+  paint(undefined, bad ? "!" : "✓", bad ? "#c43d33" : "#1fa463", `Drollery: ${t("doneManyText", sum.saved, sum.duplicate, sum.queued, sum.failed)}${sum.skipped ? " " + t("batchSkipped", sum.skipped) : ""}`);
+}
+
+const batch = createBatchJob(ext, showBatch);
+batch.status().catch(() => { /* nothing was running */ });          // a script started anew may find one that was cut off
+
+async function startBatch(s, drafts, fields) {
+  const options = { includeSource: s.includeSource, unfinished: createUnfinished(ext.storage.local) };
+  return batch.start(client(s), drafts, fields, options, () => settings.stillAllowed(s));
 }
 
 // The toolbar button, per tab: "working" while one-click saves run, a result for a few seconds, then "working" again or nothing.
@@ -163,9 +181,19 @@ ext.runtime.onMessage.addListener((msg, sender, respond) => {
       const full = await takeVisible(tab.windowId);
       const dataUrl = await crop(full, msg.rect, msg.dpr);
       await openDraft({ kind: "image", dataUrl, pageUrl: tab.url, pageTitle: tab.title });
+    } else if (msg.type === "batch-start") {
+      const s = await settings.load();
+      if (!settings.configured(s)) throw new Error(t("errWithdrawn"));
+      await startBatch(s, msg.drafts, msg.fields);
+    } else if (msg.type === "batch-status") {
+      return { batch: await batch.status() };
+    } else if (msg.type === "batch-stop") {
+      await batch.stop();
+    } else if (msg.type === "batch-seen") {
+      await batch.seen();
     } else if (msg.type === "open-draft") {
       await openDraft(msg.draft);
     }
-  })().then(() => respond({ ok: true }), (e) => respond({ ok: false, error: e?.message }));
+  })().then((more) => respond({ ok: true, ...more }), (e) => respond({ ok: false, error: e?.message }));
   return true;
 });

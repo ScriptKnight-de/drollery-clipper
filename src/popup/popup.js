@@ -11,7 +11,7 @@ import { icon } from "../lib/icons.js";
 import { scanPage } from "../content/scan.js";
 import { scanPlaylist } from "../content/playlist.js";
 import { videoId, playlistId } from "../lib/youtube.js";
-import { sendPlaylist } from "../lib/playlist.js";
+import { playlistDrafts } from "../lib/batch.js";
 import { openInDrollery } from "../lib/opentab.js";
 
 const $ = (id) => document.getElementById(id);
@@ -30,7 +30,14 @@ async function init() {
   state.tags = settings.defaultTagList(state.s);
   state.api.me().then((me) => { $("who").textContent = me.username ? t("signedInAs", me.username) : t("connected"); }, (e) => { $("who").textContent = e.message; $("who").style.color = "var(--bad)"; });
 
+  $("done-open").addEventListener("click", () => { openInDrollery(ext, state.api.base, state.saved?.id ? state.api.itemUrl(state.saved.id) : state.api.base); });
+  $("done-again").addEventListener("click", () => location.reload());
+  $("done-close").addEventListener("click", () => window.close());
+  $("batch-stop").addEventListener("click", () => { $("batch-stop").disabled = true; ext.runtime.sendMessage({ type: "batch-stop" }); });
+
   const draftId = new URLSearchParams(location.search).get("draft");
+  // several clips still being sent, or a result nobody has seen yet, come first (a window made for one clip is about that clip)
+  if (!draftId && (await batchRecord())) return watchBatch();
   if (draftId) await openDraft(draftId); else await openPage();
 
   wireTabs(); wireTags(); wirePeople();
@@ -39,9 +46,6 @@ async function init() {
   $("pick-all").addEventListener("click", () => { state.media.forEach((m, i) => { if (visible(m)) state.picks.add(i); }); render(); });
   $("pick-clear").addEventListener("click", () => { state.picks.clear(); render(); });
   $("hide-small").addEventListener("change", (e) => { state.hideSmall = e.target.checked; buildGrid(); render(); });
-  $("done-open").addEventListener("click", () => { openInDrollery(ext, state.api.base, state.saved?.id ? state.api.itemUrl(state.saved.id) : state.api.base); });
-  $("done-again").addEventListener("click", () => location.reload());
-  $("done-close").addEventListener("click", () => window.close());
   $("playlist-all").addEventListener("change", render);
   renderTags(); renderPeople(); render();
 }
@@ -325,15 +329,16 @@ async function save() {
   btn.querySelector("svg").classList.add("spin");
   try {
     const fields = { title: $("title").value, description: $("desc").value, tags: state.tags, people: state.people.map((p) => p.id) };
-    const options = { includeSource: state.s.includeSource, unfinished: createUnfinished(ext.storage.local) };
-    if (wholePlaylist()) {
-      state.saved = await sendPlaylist(state.api, state.playlist, fields, options, (n, total) => { $("save-text").textContent = t("savingMany", n, total); });
-      if (state.saved.failed === state.saved.total) throw new Error(state.saved.firstError || t("somethingWrong"));
-    } else if (state.mode === "media" && !state.draft && state.picks.size > 1) {
-      state.saved = await sendMany(fields, options);
-    } else {
-      state.saved = await sendClip(state.api, currentDraft(), fields, options);
+    const many = wholePlaylist() ? playlistDrafts(state.playlist)
+      : state.mode === "media" && !state.draft && state.picks.size > 1 ? [...state.picks].sort((x, y) => x - y).map((i) => currentDraft(i))
+      : null;
+    if (many) {
+      const res = await ext.runtime.sendMessage({ type: "batch-start", drafts: many, fields });
+      if (!res?.ok) throw new Error(res?.error || t("somethingWrong"));
+      return watchBatch();
     }
+    const options = { includeSource: state.s.includeSource, unfinished: createUnfinished(ext.storage.local) };
+    state.saved = await sendClip(state.api, currentDraft(), fields, options);
     finish(state.saved);
   } catch (e) {
     $("error").textContent = e.message || t("somethingWrong"); $("error").hidden = false;
@@ -341,19 +346,29 @@ async function save() {
   }
 }
 
-/** Send every picked file one after the other (the server and the page are not hit all at once). One failing file does not stop the rest. */
-async function sendMany(fields, options) {
-  const picks = [...state.picks].sort((a, b) => a - b);
-  const sum = { status: "many", saved: 0, duplicate: 0, queued: 0, failed: 0, firstError: "", total: picks.length };
-  for (const [n, index] of picks.entries()) {
-    $("save-text").textContent = t("savingMany", n + 1, picks.length);
-    try {
-      const r = await sendClip(state.api, currentDraft(index), { ...fields, title: "" }, options);
-      sum[r.status] += 1;
-    } catch (e) { sum.failed += 1; sum.firstError ||= e.message || String(e); }
+// ---------------------------------------------------------------- several at once: the background sends, this only watches
+const POLL = 400;
+
+async function batchRecord() {
+  const res = await ext.runtime.sendMessage({ type: "batch-status" }).catch(() => null);
+  return res?.batch ?? null;
+}
+
+async function watchBatch() {
+  $("main").hidden = true; $("batch").hidden = false;
+  let record = await batchRecord();
+  while (record?.running) {
+    const { sum } = record;
+    $("batch-count").textContent = t("savingMany", Math.min(sum.total, sum.saved + sum.duplicate + sum.queued + sum.failed + 1), sum.total);
+    $("batch-stop").disabled = Boolean(record.stopping);
+    await new Promise((r) => setTimeout(r, POLL));
+    record = await batchRecord();
   }
-  if (sum.failed === sum.total) throw new Error(sum.firstError || t("somethingWrong"));
-  return sum;
+  $("batch").hidden = true;
+  if (!record) return fail(new Error(t("somethingWrong")));
+  await ext.runtime.sendMessage({ type: "batch-seen" });
+  state.saved = record.sum;
+  finish(record.sum);
 }
 
 function finish(r) {
@@ -361,8 +376,9 @@ function finish(r) {
   $("done-again").hidden = Boolean(state.draft);                     // a window made for one clip has nothing else to clip
   if (r.status === "many") {
     document.querySelector(".check").classList.remove("dup");
-    $("done-title").textContent = t("doneMany", r.total);
-    $("done-text").textContent = t("doneManyText", r.saved, r.duplicate + 0, r.queued, r.failed) + (r.failed && r.firstError ? ` (${r.firstError})` : "");
+    $("done-title").textContent = t("doneMany", r.total - r.failed - r.skipped);
+    $("done-text").textContent = t("doneManyText", r.saved, r.duplicate, r.queued, r.failed) + (r.failed && r.firstError ? ` (${r.firstError})` : "")
+      + (r.skipped ? " " + t("batchSkipped", r.skipped) : "");
     $("done-open").textContent = t("openLibrary");
     $("done-again").textContent = t("clipAnother");
     return;
