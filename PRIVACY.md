@@ -71,12 +71,17 @@ only, so that you can revoke it in Drollery on its own.
 - **Delete what is in the browser:** remove the extension. To make the key useless, revoke it in Drollery.
 - **Delete what you clipped:** do that on your Drollery server, or ask whoever runs it.
 - **If you write to the developer,** your address and message are used to answer you (legal basis: Art. 6(1)(f) GDPR, the interest in
-  answering) and deleted when no longer needed, unless the law requires keeping them. The email service that delivers and stores the
-  message processes it for this.
+  answering) and deleted when no longer needed, unless the law requires keeping them. The email service behind the contact address,
+  online-impressum.de, delivers and stores the message and processes it for this on the developer's behalf, under a processing
+  agreement (Art. 28 GDPR), within the EU.
 - Under the GDPR you can ask for access, correction, deletion, restriction and portability of personal data the developer holds about
   you, and object to its processing. You can also complain to a data protection supervisory authority.
 
 The stores you install from (Chrome Web Store, Firefox Add-ons) process data under their own privacy policies.
+
+This policy, the source code and the downloads are published on GitHub (GitHub, Inc., USA) to make them publicly available
+(legal basis: Art. 6(1)(f) GDPR). If you open them, GitHub processes data such as your IP address under its own privacy
+statement. The extension itself sends GitHub nothing.
 
 ## Permissions
 
@@ -177,11 +182,16 @@ diesen Browser, damit du ihn in Drollery einzeln widerrufen kannst.
 - **Gespeicherte Clips löschen:** auf deinem Drollery-Server, oder bitte dessen Betreiber darum.
 - **Schreibst du dem Entwickler,** werden Adresse und Nachricht verwendet, um dir zu antworten (Rechtsgrundlage: Art. 6 Abs. 1 lit. f
   DSGVO, Interesse an der Beantwortung), und gelöscht, wenn sie nicht mehr gebraucht werden, soweit keine gesetzliche
-  Aufbewahrungspflicht besteht. Der E-Mail-Dienst, der die Nachricht zustellt und speichert, verarbeitet sie dafür.
+  Aufbewahrungspflicht besteht. Der E-Mail-Dienst hinter der Kontaktadresse, online-impressum.de, stellt die Nachricht zu, speichert sie und verarbeitet sie
+  dafür im Auftrag des Entwicklers (Vertrag zur Auftragsverarbeitung, Art. 28 DSGVO) innerhalb der EU.
 - Nach der DSGVO kannst du Auskunft, Berichtigung, Löschung, Einschränkung und Übertragbarkeit der Daten verlangen, die der Entwickler
   über dich hat, und ihrer Verarbeitung widersprechen. Du kannst dich außerdem bei einer Datenschutz-Aufsichtsbehörde beschweren.
 
 Die Stores, aus denen du installierst (Chrome Web Store, Firefox Add-ons), verarbeiten Daten nach ihren eigenen Datenschutzerklärungen.
+
+Diese Erklärung, der Quellcode und die Downloads werden bei GitHub (GitHub, Inc., USA) veröffentlicht, damit sie öffentlich
+zugänglich sind (Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO). Rufst du sie auf, verarbeitet GitHub Daten wie deine IP-Adresse
+nach seiner eigenen Datenschutzerklärung. Die Erweiterung selbst sendet nichts an GitHub.
 
 ## Berechtigungen
 
